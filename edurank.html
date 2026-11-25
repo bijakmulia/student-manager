@@ -18718,7 +18718,16 @@ const WAN = {
   arnab: { n: 'Arnab', ico: '🐇', hp: 2, pw: 1, gate: 1, bulu: 1, fact: 'Arnab makan sayur dan rumput — kaya serat, macam separuh pinggan sayur &amp; buah kita!' },
   kancil: { n: 'Kancil', ico: '🦌', hp: 3, pw: 2, gate: 6, bulu: 1, fact: 'Kancil ialah rusa paling kecil di dunia dan terkenal bijak dalam cerita rakyat Malaysia.' },
   tapir: { n: 'Tapir Malaya', ico: '🐾', hp: 4, pw: 4, gate: 15, bulu: 2, fact: 'Tapir Malaya (cipan) berwarna hitam-putih sebagai penyamaran di hutan. Ia terancam — hutan perlu dilindungi.' },
-  harimau: { n: 'Harimau Malaya', ico: '🐅', hp: 5, pw: 7, gate: 25, bulu: 3, fact: 'Harimau Malaya ialah haiwan kebangsaan Malaysia dan sangat terancam; tinggal sekitar 150 ekor atau kurang di hutan.' } };
+  harimau: { n: 'Harimau Malaya', ico: '🐅', hp: 5, pw: 7, gate: 25, bulu: 3, fact: 'Harimau Malaya ialah haiwan kebangsaan Malaysia dan sangat terancam; tinggal sekitar 150 ekor atau kurang di hutan.' },
+  ayam: { n: 'Ayam Hutan', ico: '🐓', hp: 2, pw: 1, gate: 3, bulu: 1, fact: 'Ayam hutan ialah nenek moyang ayam kampung kita. Jantannya berjambul merah dan pandai terbang rendah.' },
+  musang: { n: 'Musang Pandan', ico: '🦊', hp: 3, pw: 2, gate: 5, bulu: 1, fact: 'Musang pandan gemar makan buah-buahan dan membantu menyebarkan biji benih hutan melalui najisnya.' },
+  monyet: { n: 'Kera Beruk', ico: '🐒', hp: 3, pw: 3, gate: 9, bulu: 2, fact: 'Beruk pandai memanjat dan di Semenanjung ia dilatih untuk memetik kelapa.' },
+  babi: { n: 'Babi Hutan', ico: '🐗', hp: 4, pw: 4, gate: 12, bulu: 2, fact: 'Babi hutan hidup berkumpulan dan mengorek tanah hutan — membantu menggemburkan tanah.' },
+  beruang: { n: 'Beruang Madu', ico: '🐻', hp: 5, pw: 6, gate: 20, bulu: 3, fact: 'Beruang madu ialah beruang terkecil di dunia, gemar madu &amp; anai-anai, dan sangat terancam.' },
+  gajah: { n: 'Gajah Malaya', ico: '🐘', hp: 6, pw: 9, gate: 32, bulu: 4, fact: 'Gajah Asia makan sehingga 150 kg tumbuhan sehari dan menyebar biji benih ke seluruh hutan.' } };
+/* pertarungan haiwan liar: mh = nyawa, dm = kerosakan gigitan, ar = jarak mula mengejar, cs = laju mengejar (pemain 6.6), rg = jangkauan, cd = jeda serang, wu = masa bersiap, kb = ketahanan tolak */
+const WCMB = { arnab: { mh: 22, dm: 3, ar: 6, cs: 4.4, rg: 1.5, cd: 1.5, wu: .5, kb: 1 }, ayam: { mh: 20, dm: 3, ar: 6, cs: 4.2, rg: 1.3, cd: 1.4, wu: .45, kb: 1.1 }, musang: { mh: 38, dm: 5, ar: 8, cs: 5.4, rg: 1.6, cd: 1.3, wu: .45, kb: .9 }, kancil: { mh: 45, dm: 5, ar: 8, cs: 5.8, rg: 1.7, cd: 1.4, wu: .5, kb: .9 }, monyet: { mh: 55, dm: 7, ar: 9, cs: 5.6, rg: 1.7, cd: 1.2, wu: .4, kb: .8 }, babi: { mh: 100, dm: 11, ar: 10, cs: 5, rg: 1.9, cd: 1.6, wu: .6, kb: .6 }, tapir: { mh: 140, dm: 13, ar: 9, cs: 4.2, rg: 2.1, cd: 1.8, wu: .7, kb: .5 }, beruang: { mh: 180, dm: 17, ar: 11, cs: 4.9, rg: 2.1, cd: 1.7, wu: .65, kb: .45 }, harimau: { mh: 230, dm: 22, ar: 14, cs: 5.7, rg: 2.3, cd: 1.5, wu: .55, kb: .4 }, gajah: { mh: 340, dm: 30, ar: 10, cs: 3.9, rg: 2.9, cd: 2.2, wu: .9, kb: .25 } };
+const WPATROL = { arnab: 2.2, ayam: 1.8, musang: 2.4, kancil: 2, monyet: 2.2, babi: 1.6, tapir: 1.3, beruang: 1.4, harimau: 1.8, gajah: 1.2 }, WLBY = { arnab: 1.5, ayam: 1.2, musang: 1.3, kancil: 2.3, monyet: 1.9, babi: 1.9, tapir: 2.1, beruang: 2.6, harimau: 2.1, gajah: 4.4 };
 const WGEAR = { a: [['🧥 Jaket Bulu', 5, 8], ['🛡️ Perisai Bulu', 12, 20], ['🐅 Perisai Harimau', 24, 40], ['🦬 Perisai Tapir', 36, 70, { fish: 10, fruit: 6, water: 6 }], ['👑 Perisai Raja Rimba', 60, 120, { fish: 25, fruit: 15, water: 15 }]],
   w: [['🏏 Tongkat Kayu', 2, 10], ['🔱 Lembing Kayu', 8, 25], ['⚔️ Parang Perkasa', 20, 60, { fish: 8, water: 4 }], ['🗡️ Pedang Taring Harimau', 40, 110, { fish: 20, fruit: 10, water: 10 }], ['👑 Pedang Raja Rimba', 60, 150, { fish: 30, fruit: 15, water: 15 }]] };   /* [nama, bulu, kayu, {ikan,buah,air}] */
 /* Fasa 8 — beg galas (simpan makanan & ubat yang dimasak), asah senjata, tunggang haiwan */
@@ -18728,7 +18737,7 @@ const wBagUsed = W => Object.values(W.bag.items).reduce((a, n) => a + (n | 0), 0
 const MEALS = { sihat: ['🍽️ Pinggan Sihat', 70, 0], bakar: ['🔥 Ikan Bakar', 40, 0], buah: ['🍓 Buah Segar', 15, 0], air: ['💧 Air Minuman', 8, 0], ubat: ['🌿 Ubat Herba', 0, 40], ubat2: ['🧪 Ubat Besar', 0, 9999] };   /* [nama, tenaga, HP] */
 const wWuMax = W => 2 + 2 * (W.gear.w | 0);
 const wWuCost = n => { const c = { wood: 20 * (n + 1), bulu: 3 * (n + 1) }; if (n >= 2) c.fish = 2 * n; if (n >= 3) c.water = n; return c; };
-const WRIDE = { kancil: 1.3, tapir: 1.2, harimau: 1.55 }, WSEAT = { kancil: 1.25, tapir: 1.3, harimau: 1.2 };   /* pengganda laju & ketinggian tempat duduk */
+const WRIDE = { kancil: 1.3, tapir: 1.2, harimau: 1.55, babi: 1.3, gajah: 1.15 }, WSEAT = { kancil: 1.25, tapir: 1.3, harimau: 1.2, babi: 1.15, gajah: 3.05 };   /* pengganda laju & ketinggian tempat duduk */
 const wGearOk = (W, nx) => W.bulu >= nx[1] && W.wood >= nx[2] && Object.keys(nx[3] || {}).every(k => W[k] >= nx[3][k]);
 const wGearTxt = nx => '🧶 ' + nx[1] + ' + 🪵 ' + nx[2] + Object.keys(nx[3] || {}).map(k => ' + ' + ({ fish: '🐟', fruit: '🍓', water: '💧' })[k] + nx[3][k]).join('');
 /* Makanan haiwan: kenyang 0–100%; susut mengikut bilangan haiwan; lapar = kuasa menurun (haiwan tidak pernah hilang) */
@@ -18765,7 +18774,7 @@ const wPetPw = W => Math.floor(wParty(W).reduce((a, p) => a + ((WAN[p.t] || {}).
 const wPower = W => wTotalLvl(W) * 3 + (W.gear.a | 0) * 5 + (W.gear.w | 0) * 5 + (W.gear.wu | 0) * 2 + wPetPw(W);
 const wHpMax = W => 100 + 10 * (wLvl(W, 'stam') - 1) + 20 * (W.gear.a | 0) + 3 * (wPlayerLvl(W) - 1);
 const wHitDmg = W => 5 + 2 * wLvl(W, 'kuat') + Math.floor(wPlayerLvl(W) / 2) + 6 * (W.gear.w | 0) + 4 * (W.gear.wu | 0) + Math.round(wPetPw(W) * .6);
-const wAnCode = { arnab: 'a', kancil: 'k', tapir: 't', harimau: 'h' }, wAnFrom = { a: 'arnab', k: 'kancil', t: 'tapir', h: 'harimau' };
+const wAnCode = { arnab: 'a', kancil: 'k', tapir: 't', harimau: 'h', ayam: 'y', musang: 'm', monyet: 'n', babi: 'b', beruang: 'r', gajah: 'g' }, wAnFrom = { a: 'arnab', k: 'kancil', t: 'tapir', h: 'harimau', y: 'ayam', m: 'musang', n: 'monyet', b: 'babi', r: 'beruang', g: 'gajah' };
 const wDuelNeed = (W, t) => Math.max(Math.ceil(WAN[t].hp / 2), WAN[t].hp - Math.floor((wLvl(W, 'kuat') - 1) / 4) - (W.gear.w | 0));
 const wDuelHearts = W => 3 + Math.floor((wLvl(W, 'stam') - 1) / 4) + (W.gear.a | 0);
 /* Fasa 4 — serangan: curi peratusan sumber (maks setiap jenis), tidak pernah musnahkan pangkalan */
@@ -18884,6 +18893,7 @@ function worldGame(THREE, W, NET){
     '<div id="wHud" style="position:absolute;left:0;right:0;top:0;padding:calc(8px + var(--safe-t,0px)) 10px 0;padding-left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:flex-start;pointer-events:none;text-shadow:0 1px 3px #000;padding-right:calc(112px + env(safe-area-inset-right,0px));flex-wrap:wrap"></div>' +
     '<button data-w="x" class="btn clip-s !px-3 !py-1" style="position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(8px + var(--safe-t,0px))"><i class="fa-solid fa-xmark"></i></button><button data-w="fs" id="wFsB" class="btn clip-s !px-3 !py-1" title="Skrin penuh" style="position:absolute;right:calc(58px + env(safe-area-inset-right,0px));top:calc(8px + var(--safe-t,0px))"><i class="fa-solid fa-expand"></i></button>' +
     '<canvas id="wMap" width="200" height="200" style="position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(52px + var(--safe-t,0px));width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,16,24,.55);pointer-events:none"></canvas>' +
+    '<div id="wHurt" style="position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(220,38,38,0) 45%,rgba(220,38,38,.55) 100%)"></div>' +
     '<div id="wMsg" style="position:absolute;z-index:30;left:16px;right:16px;top:30%;text-align:center;font-size:20px;font-weight:800;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .25s"></div>' +
     '<div id="wJoy" style="position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);display:none;pointer-events:none"><i id="wKnob" style="position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7)"></i></div>' +
     '<div id="wWx" style="position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:calc(154px + var(--safe-t,0px));font-size:11px;font-weight:800;color:#fff;background:rgba(10,16,24,.62);padding:2px 8px;border-radius:10px;pointer-events:none"></div><div id="wFRing" style="position:absolute;left:50%;top:38%;width:96px;height:96px;margin:-48px 0 0 -48px;display:none;pointer-events:none"><div id="wFRo" style="position:absolute;inset:0;border:4px solid #fff;border-radius:50%;box-shadow:0 0 12px rgba(255,255,255,.6)"></div><div style="position:absolute;inset:26px;border:4px solid #4ADE80;border-radius:50%;box-shadow:0 0 10px #4ADE80"></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px">❗</div></div><button data-w="look" id="wLook" class="btn clip-s" style="position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(110px + var(--safe-b,0px));height:38px;padding:0 12px;font-size:12px;font-weight:700;display:none"></button><button data-w="atk" id="wAtk" class="btn clip-s" title="Serang (tahan = berantai)" style="position:absolute;right:calc(136px + env(safe-area-inset-right,0px));bottom:calc(26px + var(--safe-b,0px));width:64px;height:64px;font-size:30px;padding:0;touch-action:none;display:block">👊</button><button data-w="act" id="wAct" class="btn btn-o clip-s" style="position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(26px + var(--safe-b,0px));min-width:112px;height:76px;font-size:15px;font-weight:800;display:none;line-height:1.15;padding:6px 10px"></button>' +
@@ -19082,8 +19092,8 @@ function worldGame(THREE, W, NET){
   /* ---------- haiwan (model poligon rendah dari kotak; menghadap +x) ---------- */
   function makeAnimal(t){
     const g = new THREE.Group(), legs = [];
-    const bl = { arnab: .8, kancil: 1.1, tapir: 1.5, harimau: 1.6 }[t], bh = { arnab: .55, kancil: .5, tapir: .8, harimau: .7 }[t], lh = { arnab: .18, kancil: .75, tapir: .5, harimau: .5 }[t];
-    const col = { arnab: 0xF1EFEA, kancil: 0xB07A45, tapir: 0x2B2B30, harimau: 0xE8872A }[t], bx = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); g.add(m); return m; };
+    const bl = { arnab: .8, kancil: 1.1, tapir: 1.5, harimau: 1.6, ayam: .5, musang: 1, monyet: .6, babi: 1.3, beruang: 1.3, gajah: 2.4 }[t], bh = { arnab: .55, kancil: .5, tapir: .8, harimau: .7, ayam: .4, musang: .34, monyet: .55, babi: .75, beruang: .95, gajah: 1.7 }[t], lh = { arnab: .18, kancil: .75, tapir: .5, harimau: .5, ayam: .3, musang: .26, monyet: .45, babi: .38, beruang: .5, gajah: 1.3 }[t], LW = { gajah: .42, beruang: .22, babi: .17, tapir: .15 }[t] || .13;
+    const col = { arnab: 0xF1EFEA, kancil: 0xB07A45, tapir: 0x2B2B30, harimau: 0xE8872A, ayam: 0x8B4A2B, musang: 0x6F675B, monyet: 0x7A5A3A, babi: 0x4A3B30, beruang: 0x2A2A30, gajah: 0x8A8D96 }[t], bx = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); g.add(m); return m; };
     bx(bl, bh, bh * 1.05, col, 0, lh + bh / 2, 0);
     if (t === 'tapir') bx(bl * .45, bh * 1.03, bh * 1.09, 0xEDEDED, 0, lh + bh / 2, 0);
     if (t === 'kancil') bx(bl * .8, bh * .35, bh * 1.08, 0xF3E6CF, 0, lh + bh * .2, 0);
@@ -19096,7 +19106,14 @@ function worldGame(THREE, W, NET){
       if (t === 'arnab') bx(.1, .5, .1, col, hx - hs * .1, hy + hs * .8, s * hs * .25); else bx(.12, .14, .1, col, hx - hs * .1, hy + hs * .55, s * hs * .35); });
     if (t === 'kancil') [-1, 1].forEach(s => bx(.05, .22, .05, 0x6B4423, hx - hs * .2, hy + hs * .9, s * hs * .2));
     bx(t === 'harimau' ? bl * .9 : .2, t === 'harimau' ? .1 : .2, t === 'harimau' ? .1 : .2, t === 'harimau' ? col : (t === 'arnab' ? 0xFFFFFF : col), -bl / 2 - (t === 'harimau' ? bl * .4 : .05), lh + bh * (t === 'harimau' ? .75 : .8), 0);
-    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => { const lg = new THREE.Group(); lg.position.set(sx * bl * .36, lh, sz * bh * .36); const m = new THREE.Mesh(new THREE.BoxGeometry(.13, lh, .13), M(t === 'harimau' ? col : (t === 'tapir' ? 0x2B2B30 : col))); m.position.y = -lh / 2; lg.add(m); g.add(lg); legs.push(lg); });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => { const lg = new THREE.Group(); lg.position.set(sx * bl * .36, lh, sz * bh * .36); const m = new THREE.Mesh(new THREE.BoxGeometry(LW, lh, LW), M({ ayam: 0xE0A526, tapir: 0x2B2B30, gajah: 0x80838D, babi: 0x2E241C }[t] || col)); m.position.y = -lh / 2; lg.add(m); g.add(lg); legs.push(lg); });
+    /* ciri khas spesies baharu */
+    if (t === 'ayam'){ bx(.06, .13, .1, 0xD62828, hx, hy + hs * .55, 0); bx(.1, .05, .07, 0xF2B705, hx + hs * .55, hy - hs * .05, 0); bx(.04, .09, .05, 0xD62828, hx + hs * .5, hy - hs * .38, 0); bx(.08, .42, .3, 0x1F4D2E, -bl / 2 - .02, lh + bh * 1.1, 0); bx(.06, .3, .22, 0x2F6B3F, -bl / 2 - .1, lh + bh * 1.25, 0); [-1, 1].forEach(s => bx(bl * .5, bh * .5, .04, 0xB5651D, 0, lh + bh * .5, s * bh * .53)); }
+    if (t === 'musang'){ bx(bl * .85, .04, .12, 0x2A2622, 0, lh + bh + .01, 0); [-1, 1].forEach(s => bx(bl * .6, .05, .04, 0x2A2622, 0, lh + bh * .55, s * bh * .54)); bx(hs * .3, hs * .5, hs * .55, 0xE8E3D8, hx + hs * .4, hy - hs * .05, 0); bx(hs * .45, hs * .3, hs * .3, 0x2F2A24, hx + hs * .7, hy - hs * .2, 0); bx(bl * .8, .11, .11, 0x5A5347, -bl / 2 - bl * .4, lh + bh * .7, 0); [0, 1, 2].forEach(i => bx(.07, .13, .13, 0x23201C, -bl / 2 - bl * (.15 + i * .22), lh + bh * .7, 0)); }
+    if (t === 'monyet'){ bx(hs * .3, hs * .7, hs * .75, 0xE3B796, hx + hs * .45, hy - hs * .05, 0); bx(.5, .09, .09, col, -bl / 2 - .25, lh + bh * .9, 0); bx(.09, .55, .09, col, -bl / 2 - .5, lh + bh * .9 + .28, 0); bx(.14, .14, .14, 0xE3B796, -bl / 2 - .5, lh + bh * .9 + .58, 0); }
+    if (t === 'babi'){ bx(bl * .7, .13, bh * .4, 0x1E1710, 0, lh + bh + .06, 0); bx(hs * .6, hs * .55, hs * .7, 0x2E241C, hx + hs * .6, hy - hs * .2, 0); [-1, 1].forEach(s => bx(.07, .17, .06, 0xF5F0E0, hx + hs * .85, hy - hs * .05, s * hs * .3)); }
+    if (t === 'beruang'){ bx(.08, bh * .5, bh * .62, 0xE9B24A, bl / 2 + .03, lh + bh * .55, 0); bx(hs * .5, hs * .42, hs * .62, 0xC99A66, hx + hs * .55, hy - hs * .22, 0); }
+    if (t === 'gajah'){ [-1, 1].forEach(s => { bx(.12, hs * 1.05, hs * .95, 0x7B7E88, hx - hs * .15, hy, s * hs * .85); bx(.6, .1, .1, 0xF2EEDF, hx + hs * .6, hy - hs * .45, s * hs * .32); }); bx(.36, hs * 1.15, .36, 0x80838D, hx + hs * .55, hy - hs * .65, 0); bx(.42, .3, .38, 0x80838D, hx + hs * .7, hy - hs * 1.25, 0); bx(.1, .5, .1, 0x6F727B, -bl / 2 - .05, lh + bh * .6, 0); }
     return { g, legs, t };
   }
   const ALAB = {};
@@ -19106,10 +19123,10 @@ function worldGame(THREE, W, NET){
   const aLegs = (m, moving, ph) => m.legs.forEach((l, i) => { l.rotation.z = moving ? Math.sin(ph * 9 + (i % 3 === 0 ? 0 : Math.PI)) * .6 : 0; });
   /* haiwan liar: tersebar ikut jarak dari kampung (harimau paling jauh); tidak dikongsi antara pemain */
   const WILD = [];
-  { const plan = [['arnab', 14, 24, 95], ['kancil', 12, 38, 135], ['tapir', 8, 60, 142], ['harimau', 5, 90, 146]];
+  { const plan = [['arnab', 14, 24, 95], ['ayam', 9, 22, 85], ['musang', 8, 30, 105], ['kancil', 12, 38, 135], ['monyet', 8, 40, 115], ['babi', 7, 50, 125], ['tapir', 8, 60, 142], ['beruang', 4, 85, 142], ['harimau', 5, 90, 146], ['gajah', 3, 105, 146]];
     plan.forEach(([t, n, r0, r1]) => { for (let i = 0, c = 0; i < 80 && c < n; i++){ const a = rnd() * Math.PI * 2, r = r0 + rnd() * (r1 - r0), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!clearP(x, z)) continue; c++;
-      const m = makeAnimal(t), lb = animLabel(t); lb.position.set(0, { arnab: 1.5, kancil: 2.3, tapir: 2.1, harimau: 2.1 }[t], 0); m.g.add(lb); m.g.position.set(x, 0, z); scene.add(m.g);
-      WILD.push({ t, m, x, z, hx: x, hz: z, tx: x, tz: z, go: false, wait: Math.random() * 4, sp: { arnab: 2.2, kancil: 2, tapir: 1.3, harimau: 1.8 }[t], alive: true, back: 0, face: rnd() * 6, ph: Math.random() * 6 }); } }); }
+      const m = makeAnimal(t), lb = animLabel(t); lb.position.set(0, WLBY[t], 0); m.g.add(lb); m.g.position.set(x, 0, z); scene.add(m.g);
+      WILD.push({ t, m, x, z, hx: x, hz: z, tx: x, tz: z, go: false, wait: Math.random() * 4, sp: WPATROL[t], hp: WCMB[t].mh, st: 'idle', cdT: 0, wd: 0, stun: 0, hitT: 0, sq: 0, kx: 0, kz: 0, alive: true, back: 0, face: rnd() * 6, ph: Math.random() * 6 }); } }); }
 
   /* ---------- pangkalan (setiap murid ada satu) ---------- */
   const BASES = new Map();
@@ -19318,7 +19335,7 @@ function worldGame(THREE, W, NET){
     const nx = !sm && L < WLV_MAX ? WRANK.find(r => r.l > L) : null, pd = sm ? '4px 8px' : '6px 10px';
     $w('#wHud').innerHTML = '<div style="background:rgba(10,16,24,.72);border-radius:12px;padding:' + pd + ';width:' + (sm ? 150 : 178) + 'px"><div style="font-size:' + (sm ? 11 : 12) + 'px;font-weight:800;white-space:nowrap">⭐ Lvl ' + L + ' <span style="opacity:.75;font-weight:600;font-size:' + (sm ? 10 : 11) + 'px">· ' + ['kuat', 'pint', 'stam'].map(k => WSK[k].ico + wLvl(W, k)).join(' ') + '</span></div>' +
       bar(pc, pc < 25 ? '#EF4444' : '#FACC15', '⚡ ' + Math.floor(W.energy) + ' / ' + mx) + eb +
-      (NET ? bar(Math.max(0, Math.min(100, HP / wHpMax(W) * 100)), '#EF4444', '❤️ ' + Math.round(HP) + ' / ' + wHpMax(W) + (W.war ? ' ⚔️' : '')) : '') +
+      bar(Math.max(0, Math.min(100, HP / wHpMax(W) * 100)), '#EF4444', '❤️ ' + Math.round(HP) + ' / ' + wHpMax(W) + (W.war ? ' ⚔️' : '')) +
       (nx ? '<div style="font-size:10px;opacity:.85;margin-top:3px;line-height:1.25">🎯 Lvl ' + nx.l + ': ' + nx.rw + '</div>' : '') + '</div>' +
       '<div style="background:rgba(10,16,24,.72);border-radius:12px;padding:' + pd + ';font-size:' + (sm ? 11 : 13) + 'px;font-weight:700;line-height:1.5;white-space:nowrap">🪵 ' + W.wood + ' &nbsp;🐟 ' + W.fish + ' &nbsp;🍓 ' + W.fruit + ' &nbsp;💧 ' + W.water + ' &nbsp;🧶 ' + W.bulu +
       (NET ? '<div style="font-size:10px;font-weight:600;opacity:.8">👥 ' + (REM.size + 1) + ' dalam talian' + (W.built.flag ? ' · 🚩 ' + (wFlagName[W.built.flag] || '') + (tt ? ' ★' + tt : '') : '') + '</div>' : '') + '</div>';
@@ -19685,6 +19702,87 @@ function worldGame(THREE, W, NET){
     const D = WAN[A.t]; hideAnimal(A, 40); W.energy = Math.max(0, W.energy - 10); save(); hud();
     panel(head('💨', D.n.toUpperCase() + ' LARI!', 'Nyawa kamu habis (−10 ⚡). Belajar lagi di 🎬 Dewan Misi untuk jadi lebih kuat, buat gear di 🔨 Bengkel, kemudian cuba lagi.') + btn('close', 'Teruskan', 'btn-o'), a => { if (a === 'close') closePanel(); });
   }
+  /* ---------- haiwan liar AGRESIF: dekat = ia mengejar & menyerang; lari cukup jauh = ia berhenti; lawan hingga tumpas = dijinakkan ---------- */
+  let hurtCd = 0, aggroMsgT = 0;
+  const WSAFE = () => { const x = P.x, z = P.z; if (Math.hypot(x, z) < 26 || Math.hypot(x - MYSLOT.x, z - MYSLOT.z) < 14) return true; for (const b of BLD) if (Math.hypot(x - b.x, z - b.z) < (b.rr || 6) + 5) return true; return false; };
+  function wildHurtFx(){ const el = $w('#wHurt'); if (!el) return; el.style.transition = 'none'; el.style.opacity = 1; setTimeout(() => { el.style.transition = 'opacity .45s'; el.style.opacity = 0; }, 60); }
+  function faint(A){
+    const D = WAN[A.t]; HP = Math.round(wHpMax(W) * .6); W.energy = Math.max(0, W.energy - 10); WILD.forEach(z => { if (z.st === 'chase'){ z.st = 'back'; z.wd = 0; } });
+    P.x = MYSLOT.x * .93; P.z = MYSLOT.z * .93; P.vx = P.vz = 0; stopMove(); save(); hud(); healthPush(true); sfx('low'); vibrate([80, 50, 80]);
+    panel(head('😵', 'KAMU PENGSAN!', D.ico + ' ' + D.n + ' mengalahkan kamu. Kamu sedar semula di pangkalan (−10 ⚡).') + '<div class="text-[12px] text-muted text-center mt-2 leading-snug">Tip: naikkan level di 🎬 Dewan Misi, tempa 🛡️ baju &amp; ⚔️ senjata di 🔨 Bengkel, atau <b>lari</b> jauh-jauh — haiwan berhenti mengejar bila kamu cukup jauh.</div>' + btn('close', 'Teruskan', 'btn-o'), a => { if (a === 'close') closePanel(); });
+  }
+  function animalBite(A, C){
+    if (hurtCd > 0) return; let d = C.dm * (RIDE ? .85 : 1) * (1 - Math.min(.7, .15 * (W.gear.a | 0))); d = Math.max(1, Math.round(d));
+    HP -= d; hpQuiet = 0; hurtCd = .5; SHAKE = Math.max(SHAKE, .1 + d * .006); vibrate(d > 12 ? [40, 30, 40] : 25); wildHurtFx(); sfx('low');
+    const dx = P.x - A.x, dz = P.z - A.z, dd = Math.hypot(dx, dz) || 1; P.vx += dx / dd * (3 + d * .15); P.vz += dz / dd * (3 + d * .15);
+    hud(); if (HP <= 0) faint(A);
+  }
+  function animalBar(A, C){
+    const show = A.alive && (A.st === 'chase' || A.hp < C.mh - .5);
+    if (!A.bar){ if (!show) return; const bg = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x111827, depthTest: false, transparent: true, opacity: .85 })), fl = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xEF4444, depthTest: false, transparent: true })); bg.scale.set(1.5, .2, 1); bg.renderOrder = 7; fl.renderOrder = 8; A.bar = { bg, fl }; A.m.g.add(bg); A.m.g.add(fl); }
+    const y = WLBY[A.t] + .55; A.bar.bg.position.set(0, y, 0); const r = Math.max(.02, Math.min(1, A.hp / C.mh)); A.bar.fl.position.set(0, y, .01); A.bar.fl.center.set(.5 / r, .5); A.bar.fl.scale.set(1.44 * r, .14, 1); A.bar.bg.visible = A.bar.fl.visible = show;
+  }
+  function wildUpd(A, dt){
+    const C = WCMB[A.t], g = A.m.g;
+    if (!A.alive){ A.back -= dt; if (A.back <= 0){ A.alive = true; A.x = A.hx; A.z = A.hz; A.hp = C.mh; A.st = 'idle'; A.wd = 0; A.kx = A.kz = 0; g.visible = true; g.scale.set(1, 1, 1); g.position.set(A.x, 0, A.z); } return; }
+    if (Math.abs(A.x - P.x) > 75 || Math.abs(A.z - P.z) > 75){ g.visible = false; if (A.st !== 'idle'){ A.st = 'idle'; A.wd = 0; } return; }
+    g.visible = true;
+    const dx = P.x - A.x, dz = P.z - A.z, dp = Math.hypot(dx, dz) || .01, frozen = !!PANEL, safe = WSAFE(), home = Math.hypot(A.x - A.hx, A.z - A.hz);
+    A.cdT = Math.max(0, A.cdT - dt); A.stun = Math.max(0, A.stun - dt); A.hitT = Math.max(0, A.hitT - dt);
+    if (A.st === 'chase'){ if (safe || dp > C.ar + 11 || home > 44){ A.st = 'back'; A.wd = 0; } }
+    else if (!frozen && !safe && dp < (A.st === 'back' ? C.ar * .7 : C.ar)){
+      A.st = 'chase'; A.go = false; A.wd = 0; wSnd({ g }, 'g', 0, '', 260 - C.dm * 7);
+      if (Date.now() - aggroMsgT > 6000){ aggroMsgT = Date.now(); say(WAN[A.t].ico + ' <b>' + WAN[A.t].n + '</b> mengejar kamu!<br><span style="font-size:14px">Lari jauh-jauh, atau lawan sampai tumpas ⚔️</span>', 2600); }
+    }
+    let mv = false;
+    if (frozen){ /* panel dibuka: haiwan berhenti */ }
+    else if (A.st === 'chase'){
+      A.face = Math.atan2(-dz, dx);
+      if (A.stun <= 0){
+        if (A.wd > 0){ A.wd -= dt; if (A.wd <= 0){ A.cdT = C.cd; A.sq = .16; if (dp < C.rg + .9){ const j = Math.min(dp - C.rg * .6, .8); if (j > 0){ A.x += dx / dp * j; A.z += dz / dp * j; } animalBite(A, C); } } }
+        else {
+          if (dp > C.rg * .85){ const s = Math.min(dp - C.rg * .8, C.cs * dt); A.x += dx / dp * s; A.z += dz / dp * s; mv = true; A.ph += dt * 1.8; }
+          if (dp < C.rg + .5 && A.cdT <= 0){ A.wd = C.wu; wSnd({ g }, 'g', 0, '', 200 - C.dm * 4); }
+        }
+      }
+    }
+    else if (A.st === 'back'){
+      if (home < 1.2){ A.st = 'idle'; A.wait = 1 + Math.random() * 3; A.go = false; }
+      else { const hx = A.hx - A.x, hz = A.hz - A.z, hd = Math.hypot(hx, hz), s = Math.min(hd, C.cs * .7 * dt); A.x += hx / hd * s; A.z += hz / hd * s; A.face = Math.atan2(-hz, hx); mv = true; A.ph += dt * 1.4; }
+    }
+    else {
+      if (!A.go){ A.wait -= dt; if (A.wait <= 0){ const a = Math.random() * 6.28, r = 2 + Math.random() * 7, tx = A.hx + Math.cos(a) * r, tz = A.hz + Math.sin(a) * r;
+        if (PONDS.every(p => Math.hypot(tx - p.x, tz - p.z) > p.r + 1.5) && Math.hypot(tx - P.x, tz - P.z) > 2){ A.tx = tx; A.tz = tz; A.go = true; } else A.wait = .5; } }
+      if (A.go){ const ddx = A.tx - A.x, ddz = A.tz - A.z, d = Math.hypot(ddx, ddz); if (d < .35){ A.go = false; A.wait = 2 + Math.random() * 5; } else { const s = Math.min(d, A.sp * dt); A.x += ddx / d * s; A.z += ddz / d * s; A.face = Math.atan2(-ddz, ddx); mv = true; A.ph += dt; } }
+    }
+    if (A.kx || A.kz){ A.x += A.kx * dt; A.z += A.kz * dt; const k = Math.max(0, 1 - dt * 7); A.kx *= k; A.kz *= k; if (Math.abs(A.kx) + Math.abs(A.kz) < .1) A.kx = A.kz = 0; }
+    PONDS.forEach(p => { const px = A.x - p.x, pz = A.z - p.z, pd = Math.hypot(px, pz), m = p.r + 1; if (pd < m && pd > 0){ A.x = p.x + px / pd * m; A.z = p.z + pz / pd * m; } });
+    if (A.st !== 'chase' && A.hp < C.mh) A.hp = Math.min(C.mh, A.hp + C.mh * .05 * dt);
+    g.position.set(A.x, 0, A.z); aFace(A.m, A.face, dt); aLegs(A.m, mv, A.ph);
+    let sx = 1, sy = 1; if (A.wd > 0){ const k = 1 - A.wd / C.wu; sy = 1 + .28 * k; sx = 1 - .1 * k; } else if (A.sq > 0){ A.sq -= dt; sy = .82; sx = 1.14; } if (A.hitT > 0){ sy *= .88; sx *= 1.08; } g.scale.set(sx, sy, sx);
+    if (A.wd > 0 && !A.ex){ A.ex = new THREE.Sprite(new THREE.SpriteMaterial({ map: NMK.e, depthTest: false, transparent: true })); A.ex.scale.set(1.1, 1.1, 1); A.ex.renderOrder = 6; A.ex.position.set(0, WLBY[A.t] + 1.2, 0); g.add(A.ex); }
+    if (A.ex) A.ex.visible = A.wd > 0;
+    animalBar(A, C);
+  }
+  function wildTickAll(dt){ hurtCd = Math.max(0, hurtCd - dt); WILD.forEach(A => wildUpd(A, dt)); }
+  function animalBeaten(A){
+    const D = WAN[A.t], lv = wTotalLvl(W); sparks(A.x, 1, A.z, 0xFDE68A, 16, 3.2); ringFx(A.x, A.z, 0xFDE68A); xp('kuat', 6 + D.pw * 3);
+    if (lv >= D.gate) return duelWin(A);
+    hideAnimal(A, 60); W.bulu += 1; save(); hud(); say(D.ico + ' <b>' + D.n + '</b> tumpas tetapi terlalu liar untuk dijinak<br><span style="font-size:14px">(perlu Lvl ' + D.gate + ') · +1 🧶</span>', 3600);
+  }
+  function hitAnimal(A, s){
+    const C = WCMB[A.t], d = Math.max(1, Math.round(wHitDmg(W) * (s.kind === 2 ? 1.8 : 1) * (.9 + Math.random() * .2)));
+    A.hp -= d; A.hitT = .2; A.stun = .3 + (s.kind === 2 ? .4 : 0); A.wd = 0; A.cdT = Math.max(A.cdT, .5);
+    const dx = A.x - P.x, dz = A.z - P.z, dd = Math.hypot(dx, dz) || 1, kb = (s.kind === 2 ? 7 : 3.5) * C.kb * 2; A.kx += dx / dd * kb; A.kz += dz / dd * kb;
+    if (A.st !== 'chase' && !WSAFE()) A.st = 'chase';
+    sparks(A.x, 1, A.z, 0xFF4D4D, s.kind === 2 ? 14 : 7, 2.4);
+    if (A.hp <= 0) animalBeaten(A);
+  }
+  /* dipanggil pada detik libasan mengena (hanya pemain sendiri): semua haiwan di hadapan dalam jangkauan terkena */
+  function animalStrike(A, s){
+    const yaw = A.body.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw), reach = s.kind === 2 ? 3.4 : s.fam === 'spear' ? 3.2 : s.fam === 'fist' ? 2.3 : 2.9, all = s.kind === 2 && s.fam !== 'fist';
+    WILD.slice().forEach(Z => { if (!Z.alive) return; const C = WCMB[Z.t], dx = Z.x - P.x, dz = Z.z - P.z, d = Math.hypot(dx, dz); if (d > reach + C.rg * .5) return; if (!all && d > 1.3 && (dx * fx + dz * fz) / d < .35) return; hitAnimal(Z, s); });
+  }
   /* ---------- Fasa 6: serangan terus (HP) — pagar dipecahkan dahulu sebelum kandang; tewas = kembali ke pangkalan, haiwan rombongan jadi milik pemenang ---------- */
   let HP = wHpMax(W), hpQuiet = 99, hitCd = 0, tgt = null, tgtT = 0, wdInit = false, LAST = null, dirtyT = 0, healthT = 0, healthSig = '', dmgMsgT = 0, tgtPaint = 0;
   const CUM = {}, DIRTY = {}, DMGIN = {}, WH = {}, TOW = {}, TRAPT = {}, sess = Date.now(); let towT = 0;
@@ -19850,7 +19948,7 @@ function worldGame(THREE, W, NET){
     { ev: 'npc', t: 'Kembali kepada Cikgu Ilmu', tgt: () => NPC, say: 'Bagus! Kamu dah tahu asasnya. Ambil <b>🪵 30 kayu</b> sebagai hadiah.<br><br><b>Bab 2: Membina &amp; menawan</b> — kamu akan masuk Dewan Misi, bina pondok, tawan haiwan dan bina kandang.', rew: { wood: 30, txt: '+30 🪵' } },
     { ev: 'misi', t: 'Masuk 🎬 Dewan Misi', tgt: () => bldPos('misi'), hint: 'Di sini kamu tonton simulasi &amp; jawab kuiz → dapat <b>mata kemahiran</b> (💪 Kekuatan, 🧠 Kepintaran, ❤️ Stamina). Inilah cara jadi kuat!', rew: { energy: 10, txt: '+10 ⚡' } },
     { ev: 'hut', t: 'Bina 🛖 Pondok di Pangkalan Saya', tgt: () => bldPos('base'), hint: 'Pangkalan kamu ada di cincin luar kampung (lihat peta kecil — petak berbingkai putih). Tekan butang di sana → 🛖 Pondok.', req: () => reqLine({ wood: 20 }), rew: { energy: 10, txt: '+10 ⚡' } },
-    { ev: 'tame', t: 'Tawan seekor haiwan 🐇', tgt: () => nearestOf(WILD, A => A.alive && (A.t === 'arnab' || A.t === 'kancil')), hint: 'Dekati haiwan → <b>⚔️ Tawan</b> → jawab soalan kuiz. Betul = haiwan lemah; salah = hilang ❤️. Belajar membuat duel lebih mudah!', rew: { wood: 40, bulu: 6, txt: '+40 🪵 +6 🧶 (untuk kandang)' } },
+    { ev: 'tame', t: 'Tawan seekor haiwan 🐇', tgt: () => nearestOf(WILD, A => A.alive && (A.t === 'arnab' || A.t === 'kancil')), hint: 'Dekati haiwan — ia akan <b>menyerang</b>! Lawan dengan butang serang (👊) sampai tumpas, atau tekan <b>🧠 Jinakkan</b> dan jawab soalan kuiz. Atau lari jauh-jauh supaya ia berhenti mengejar.', rew: { wood: 40, bulu: 6, txt: '+40 🪵 +6 🧶 (untuk kandang)' } },
     { ev: 'kandang', t: 'Bina 🏠 Kandang di tempat lapang', tgt: null, hint: '<b>Cara:</b> 🏕️ Pangkalan → <b>Rombongan &amp; Kandang</b> → 📍 Bina Kandang. Gerak mencari bulatan <span style="color:#4ADE80">hijau</span> (<span style="color:#F87171">merah</span> = sempit) lalu tekan Bina.<br><b>Tempat:</b> kawasan luar kampung, jauh dari kolam, bangunan &amp; pangkalan lain — boleh di mana-mana dalam peta. Ruang dikhaskan cukup untuk Lv 10.<br><b>Bulu:</b> tawan haiwan atau sikat bulu di Kandang.', req: () => reqLine({ wood: 40, bulu: 5 }), rew: { energy: 20, txt: '+20 ⚡' } },
     { ev: 'npc', t: 'Kembali kepada Cikgu Ilmu', tgt: () => NPC, say: 'Hebat! Kini kamu ada kandang. <b>Rombongan</b> (maks 10 ekor) mengikut kamu &amp; membantu menyerang; yang di kandang selamat.<br><br><b>Bab 3: Perang &amp; kawan</b> — hidupkan <b>Mod Perang</b> untuk bertarung dengan pemain lain. Pagar kandang mesti dipecahkan dahulu sebelum kandang boleh dihancurkan. Ada juga 💬 chat &amp; 🎙️ suara berdekatan.', rew: { bulu: 5, txt: '+5 🧶' } },
     { ev: 'perang', t: 'Cuba butang ⚔️ Mod Perang', tgt: null, hint: 'Butang <b>⚔️</b> di bawah kiri hidupkan / matikan Mod Perang <b>terus</b> — tak perlu ke mana-mana. Tekan sekali (boleh matikan semula). Murid solo: buka 🧍 → tab ⚔️ Perang.', rew: { energy: 10, txt: '+10 ⚡' } },
@@ -19928,6 +20026,7 @@ function worldGame(THREE, W, NET){
       const noise = (dur, ft, f1, f2, q, gain, delay, att) => { const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = WNB; f.type = ft; f.Q.value = q; f.frequency.setValueAtTime(f1, t0 + delay); f.frequency.exponentialRampToValueAtTime(f2, t0 + delay + dur); env(g, gain, dur, delay, att); s.connect(f); f.connect(g); g.connect(out); s.start(t0 + delay, Math.random() * .5, dur + .05); };
       const tone = (f1, f2, dur, typ, gain, delay) => { const o = a.createOscillator(), g = a.createGain(); o.type = typ; o.frequency.setValueAtTime(f1, t0 + delay); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + delay + dur); env(g, gain, dur, delay, .003); o.connect(g); g.connect(out); o.start(t0 + delay); o.stop(t0 + delay + dur + .05); };
       const slam = kind === 2;
+      if (mode === 'g'){ const f = Math.max(45, tier || 110); tone(f * 1.6, f, .35, 'sawtooth', .22, 0); noise(.32, 'lowpass', 700, 200, 1, .3, 0, .05); return; }
       if (mode === 'w'){                                           // desing
         if (fam === 'fist') noise(kind === 2 ? .13 : .09, 'bandpass', kind === 2 ? 500 : 900, kind === 2 ? 1100 : 1800, 1, .3, .01, .02);
         else if (fam === 'spear'){ if (slam) noise(.5, 'bandpass', 900, 2600, 1.4, .5, 0, .2); else noise(.14, 'bandpass', 1800, 4400, 2.2, .45, .02, .03); }
@@ -19952,7 +20051,7 @@ function worldGame(THREE, W, NET){
   function impact(A, s){
     const yaw = A.body.rotation.y, x = A.g.position.x + Math.sin(yaw) * 1.5, z = A.g.position.z + Math.cos(yaw) * 1.5, hex = A.wp ? WCOL[A.wp.t] : 0xFFFFFF, slam = s.kind === 2;
     sparks(x, slam ? .2 : .95, z, hex, slam ? 18 : 9, slam ? 3.4 : 2.2); if (slam) ringFx(x, z, hex);
-    wSnd(A, 'h', s.kind, s.fam, A.wp ? A.wp.t : 0);
+    wSnd(A, 'h', s.kind, s.fam, A.wp ? A.wp.t : 0); if (A.me) animalStrike(A, s);
     if (A.me){ SHAKE = Math.max(SHAKE, slam ? .3 : .11); vibrate(slam ? [20, 20, 30] : 12); }
   }
   /* mula serangan: berantai 3 jenis dalam masa 1.3s (tebas → tebas balik → hentaman / tikam → tikam → pusing / tumbuk → tumbuk → tendang) */
@@ -20194,7 +20293,7 @@ el.style.display = 'flex'; $w('#wQCh').textContent = QMIN ? '▸' : '▾'; el.st
   function rideToggle(){
     if (RIDE) return dismount();
     const ts = [...new Set(wParty(W).map(p => p.t).filter(t => WRIDE[t]))];
-    if (!ts.length) return say('🏇 Tiada haiwan boleh ditunggang dalam rombongan (kancil, tapir atau harimau).', 3000);
+    if (!ts.length) return say('🏇 Tiada haiwan boleh ditunggang dalam rombongan (kancil, tapir, babi hutan, harimau atau gajah).', 3000);
     if (ts.length === 1) return mount(ts[0]);
     panel(head('🏇', 'PILIH TUNGGANGAN', 'Haiwan lebih besar = lebih laju.') + ts.map(t => btn('r:' + t, WAN[t].ico + ' ' + WAN[t].n + ' &nbsp;(laju ×' + WRIDE[t] + ')', 'btn-o')).join('') + btn('close', 'Batal', ''), a => { if (a === 'close') return closePanel(); if (a.indexOf('r:') === 0){ closePanel(); mount(a.slice(2)); } });
   }
@@ -20335,15 +20434,7 @@ el.style.display = 'flex'; $w('#wQCh').textContent = QMIN ? '▸' : '▾'; el.st
       remoteRank(r, id, v, dt); remoteWeapon(r, id, dt); });
     /* haiwan liar berkeliaran; haiwan peliharaan mengikut; penjaga di pangkalan bernafas */
     const tm = performance.now() / 1000;
-    WILD.forEach(A => {
-      if (!A.alive){ A.back -= dt; if (A.back <= 0){ A.alive = true; A.x = A.hx; A.z = A.hz; A.m.g.visible = true; A.m.g.position.set(A.x, 0, A.z); } return; }
-      const far = Math.abs(A.x - P.x) > 75 || Math.abs(A.z - P.z) > 75; A.m.g.visible = !far; if (far) return;
-      let mv = false;
-      if (!A.go){ A.wait -= dt; if (A.wait <= 0){ const a = Math.random() * 6.28, r = 2 + Math.random() * 7, tx = A.hx + Math.cos(a) * r, tz = A.hz + Math.sin(a) * r;
-        if (PONDS.every(p => Math.hypot(tx - p.x, tz - p.z) > p.r + 1.5) && Math.hypot(tx - P.x, tz - P.z) > 2){ A.tx = tx; A.tz = tz; A.go = true; } else A.wait = .5; } }
-      if (A.go){ const dx = A.tx - A.x, dz = A.tz - A.z, d = Math.hypot(dx, dz); if (d < .35){ A.go = false; A.wait = 2 + Math.random() * 5; } else { const s = Math.min(d, A.sp * dt); A.x += dx / d * s; A.z += dz / d * s; A.face = Math.atan2(-dz, dx); mv = true; A.ph += dt; } }
-      A.m.g.position.set(A.x, 0, A.z); aFace(A.m, A.face, dt); aLegs(A.m, mv, A.ph);
-    });
+    wildTickAll(dt);
     FOL.forEach(f => { const row = Math.floor(f.i / 3), col = f.i % 3 - 1, sn = Math.sin(P.face), cs = Math.cos(P.face);
       let bx = P.x - sn * (3.2 + row * 1.7) + cs * col * 1.9, bz = P.z - cs * (3.2 + row * 1.7) - sn * col * 1.9, ox = f.x, oz = f.z;
       if (f.lunge > 0){ f.lunge -= dt; const k = Math.sin(Math.max(0, f.lunge) / .35 * Math.PI) * 1.8; bx += sn * k; bz += cs * k; }
@@ -20380,7 +20471,7 @@ el.style.display = 'flex'; $w('#wQCh').textContent = QMIN ? '▸' : '▾'; el.st
       cand('well', WELL, Math.hypot(P.x - WELL.x, P.z - WELL.z), 3.2, '💧 Timba air');
       const pdn = pondDist(); cand('pond', pdn.p, pdn.d, 2.6, '🎣 Pancing<br><span style="font-size:11px;font-weight:500">−4 ⚡</span>');
       BLD.forEach(b => cand('bld', b, Math.hypot(P.x - b.x, P.z - b.z), b.rr, b.id === 'base' ? '🏕️ Pangkalan' : '🚪 Masuk<br><span style="font-size:11px;font-weight:500">' + esc(b.name) + '</span>'));
-      WILD.forEach(A => { if (A.alive && Math.abs(P.x - A.x) < 4 && Math.abs(P.z - A.z) < 4) cand('animal', A, Math.hypot(P.x - A.x, P.z - A.z) - .6, 3, '⚔️ Tawan<br><span style="font-size:11px;font-weight:500">' + WAN[A.t].ico + ' ' + WAN[A.t].n + '</span>'); });
+      WILD.forEach(A => { if (A.alive && Math.abs(P.x - A.x) < 4 && Math.abs(P.z - A.z) < 4) cand('animal', A, Math.hypot(P.x - A.x, P.z - A.z) - .6, 3, '🧠 Jinakkan<br><span style="font-size:11px;font-weight:500">kuiz · ' + WAN[A.t].ico + ' ' + WAN[A.t].n + '</span>'); });
       if (NET){
         REM.forEach((r, id) => { const d = Math.hypot(P.x - r.x, P.z - r.z); if (d < 3.6){ const nm = esc(String((WB[id] || {}).n || '?').split(' ')[0]), why = raidWhy(id, 'p');
           cand('hit', { id, k: 'p' }, d - 1, 3.6, why ? '🛡️ ' + nm + '<br><span style="font-size:10px;font-weight:500">tidak boleh diserang</span>' : '⚔️ Serang<br><span style="font-size:11px;font-weight:500">' + nm + '</span>'); } });
@@ -20405,7 +20496,7 @@ el.style.display = 'flex'; $w('#wQCh').textContent = QMIN ? '▸' : '▾'; el.st
     R.render(scene, cam);
   }
   syncPets(); tutPaint(); hud(); frame(); drawMap();
-  window.WLD = { swingStart, atkPress, mkWeapon, SHAKEv: () => SHAKE, qTgt, QPINv: () => QPIN, TEXL, showcaseOpen, ENV, NPCS, qEv, npcTalk, skinMenu, wSkinNow, LAMPS, profile, ME, FXL, W, P, NET, act, exit, misi, arkad, akademi: showcaseOpen, watak, dapur, pangkalan, bengkel, kandang, duelIntro, syncPets, WILD, FOL, WAN, chat, chatSend, micToggle, VOICE, CHAT, bub, bag, rideToggle, mount, dismount, RIDEv: () => RIDE, WLVX, wPlayerLvl, wExpTotal, xp, qToggle, gift, TOW, wipeAll, wipeSelf, raidWhy, hitAct, takeHit, takeAck, defeat, destroyKd, kdCheck, kdOf, KDS, WH, DMGIN, placeStart, placeOk, placeEnd, HPv: () => HP, setHP: v => { HP = v; }, tutEv, tutTalk, NPC, WCFG: () => WCFG, land: () => land, TREES, BUSH, BLD, BASES, REM, WB, WT, near, pushInfo, cloudSave, get fishing(){ return fishing; } };   /* untuk ujian */
+  window.WLD = { WILD, WCMB, wSafe: WSAFE, wildUpd, HPv: () => HP, setHP: v => { HP = v; }, swingStart, atkPress, mkWeapon, SHAKEv: () => SHAKE, qTgt, QPINv: () => QPIN, TEXL, showcaseOpen, ENV, NPCS, qEv, npcTalk, skinMenu, wSkinNow, LAMPS, profile, ME, FXL, W, P, NET, act, exit, misi, arkad, akademi: showcaseOpen, watak, dapur, pangkalan, bengkel, kandang, duelIntro, syncPets, WILD, FOL, WAN, chat, chatSend, micToggle, VOICE, CHAT, bub, bag, rideToggle, mount, dismount, RIDEv: () => RIDE, WLVX, wPlayerLvl, wExpTotal, xp, qToggle, gift, TOW, wipeAll, wipeSelf, raidWhy, hitAct, takeHit, takeAck, defeat, destroyKd, kdCheck, kdOf, KDS, WH, DMGIN, placeStart, placeOk, placeEnd, HPv: () => HP, setHP: v => { HP = v; }, tutEv, tutTalk, NPC, WCFG: () => WCFG, land: () => land, TREES, BUSH, BLD, BASES, REM, WB, WT, near, pushInfo, cloudSave, get fishing(){ return fishing; } };   /* untuk ujian */
   if (!W.intro){ W.intro = 1; save(); panel(head('🌍', 'DUNIA ILMU', 'Selamat datang! Belajar untuk jadi kuat, kumpul sumber, bina pangkalan.' + (NET ? '<br><b style="color:#7DD3FC">Kelas ' + esc(NET.cls) + '</b> — pemain lain kelas kamu juga ada di sini!' : '')) +
     '<div class="text-[13px] leading-relaxed mt-3">🧭 <b>Gerak</b>: joystick (kiri skrin) atau W A S D (Shift = lari)<br>👆 <b>Aksi</b>: butang oren bila dekat pokok, kolam, buah, perigi atau bangunan<br>🎬 <b>Dewan Misi</b>: simulasi harian → naik kemahiran<br>🍲 <b>Dapur</b>: makan untuk tenaga ⚡<br>🏕️ <b>Pangkalan</b>: bina dengan kayu 🪵, pasang 🚩 bendera untuk sertai pasukan<br>🗺️ Peta kecil di kanan atas</div>' + btn('close', '▶ Mula', 'btn-o'), a => { if (a === 'close') closePanel(); }); }
   if (W.intro && W.intro2 && !W.intro3 && NET && !PANEL){ W.intro3 = 1; save(); panel(head('⚔️', 'BARU: PERANG PANGKALAN', 'Cabar rakan sekelas — dengan adil!') +
