@@ -2285,6 +2285,7 @@ function viewReport(){
     '<div class="text-[12px] text-muted">'+esc(clsName(S.ui.activeClassId))+' · '+esc(subjName(S.ui.activeSubjectId))+'</div></div>' +
     '<div class="flex gap-1">' +
       '<button class="btn btn-o clip-s !py-1 !px-2 text-[12px]" data-act="pbd-sum"><i class="fa-solid fa-file-arrow-down"></i> Rumusan</button>' +
+      '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="gmp-open"><i class="fa-solid fa-clipboard-check text-orange"></i> Mutu</button>' +
       '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="rpm"><i class="fa-solid fa-table-list text-orange"></i> RPM</button>' +
       '<button class="btn btn-c clip-s !py-1 !px-2 text-[12px]" data-act="rep-csv"><i class="fa-solid fa-file-csv"></i></button>' +
       '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="rep-print"><i class="fa-solid fa-print text-cyan"></i></button>' +
@@ -5550,6 +5551,282 @@ function pbdSummaryPrint(){
     '<p style="margin-top:24px">Tandatangan Guru: ______________________ &nbsp;&nbsp; Disahkan oleh: ______________________</p>' +
     '<p style="margin-top:12px;font-size:8pt;color:#666">Dijana oleh EduRank · dicipta oleh Arif Aziz</p>';
   window.print();
+}
+
+/* ============ PENJAMINAN MUTU PBD (GMP) ============
+   Instrumen penjaminan mutu PBD_GMP (Lampiran C) dalam EduRank: isi skala + catatan, bukti automatik daripada data
+   EduRank, JSU, tindakan susulan / taksir semula, moderasi panitia, penyerahan laporan, latihan & bimbingan, serta
+   laporan bergambar setiap kelas (hari berjadual tanpa penilaian = kelas tidak dijalankan, automatik).            */
+const GMP_SEC = [
+  { g: 'R', title: 'Peranan Guru Mata Pelajaran (GMP)', sub: '', items: [
+    ['1.1', 'Memahami kepentingan Pentaksiran Bilik Darjah (PBD).', 's'],
+    ['1.2', 'Menguasai konsep PBD merujuk kepada panduan pelaksanaan PBD yang sedang berkuat kuasa.', 's'],
+    ['1.3', 'Menguasai pelaksanaan PBD merujuk kepada kandungan kurikulum semasa.', 's'],
+    ['1.4', 'Menguasai kaedah pentaksiran merujuk kepada kandungan kurikulum semasa.', 's'],
+    ['1.5', 'Menguasai instrumen pentaksiran merujuk kepada kandungan kurikulum semasa.', 's'],
+    ['1.6', 'Memaklumkan kepada murid tahap penguasaan yang diperoleh.', 'y'],
+    ['1.7', 'Memberi peluang kepada murid untuk ditaksir semula.', 'y'],
+    ['1.8', 'Membuat penilaian kendiri bagi menambah baik kualiti pengajaran dan pembelajaran (PdP).', 'y'],
+    ['1.9', 'Merekod dan membuat catatan tahap penguasaan murid dari semasa ke semasa.', 'y'],
+    ['1.10', 'Menyediakan pelaporan tahap penguasaan sekurang-kurangnya dua (2) kali setahun.', 'y'],
+    ['1.11', 'Menyediakan instrumen ujian akhir sesi akademik mengikut format dan Jadual Spesifikasi Ujian (JSU) yang ditetapkan. (bagi pentaksiran sumatif)', 'y']] },
+  { g: 'C', n: '1', title: 'Pengurusan dan Pentadbiran', sub: 'GMP melaksanakan aktiviti pengurusan dan pentadbiran PBD mengikut panduan pelaksanaan PBD:', items: [
+    ['1.1', 'Merujuk Panduan Pengurusan Pentaksiran Berasaskan Sekolah (PBS) yang sedang berkuat kuasa.', 'y'],
+    ['1.2', 'Merujuk Panduan Pelaksanaan Pentaksiran Bilik Darjah (PBD) yang sedang berkuat kuasa.', 'y']] },
+  { g: 'C', n: '2', title: 'Pementoran', sub: 'GMP mengikuti aktiviti pementoran mengikut panduan pelaksanaan PBD:', items: [
+    ['2.1', 'Menerima latihan pembangunan profesionalisme berterusan bagi meningkatkan pengetahuan, kefahaman dan kemahiran dalam pelaksanaan PBD.', 's'],
+    ['2.2', 'Menerima bimbingan tentang pelaksanaan dan pengoperasian PBD daripada Guru Kanan Mata Pelajaran/Ketua Panitia (GKMP/KP) mengikut keperluan.', 's']] },
+  { g: 'C', n: '3', title: 'Pengesanan', sub: 'GMP melaksanakan aktiviti pengesanan mengikut panduan pelaksanaan PBD:', items: [
+    ['3.1', 'Menyediakan instrumen pentaksiran yang sesuai dan menepati kandungan kurikulum semasa.', 's'],
+    ['3.2', 'Menggunakan instrumen pentaksiran yang sesuai dan menepati kandungan kurikulum semasa.', 's'],
+    ['3.3', 'Memilih kaedah pentaksiran yang sesuai dan menepati kandungan kurikulum semasa.', 's'],
+    ['3.4', 'Melaksanakan kaedah pentaksiran yang sesuai dan menepati kandungan kurikulum semasa.', 's']] },
+  { g: 'C', n: '4', title: 'Pemantauan', sub: 'GMP melaksanakan aktiviti pemantauan mengikut panduan pelaksanaan PBD:', items: [
+    ['4.1', 'Melaksanakan perekodan tahap penguasaan murid.', 's'],
+    ['4.2', 'Melaksanakan tindakan susulan bagi meningkatkan tahap penguasaan murid.', 's'],
+    ['4.3', 'Menyerahkan pelaporan tahap penguasaan murid sekurang-kurangnya dua kali setahun (pertengahan tahun dan akhir tahun) kepada pihak berkepentingan.', 'y']] },
+  { g: 'C', n: '5', title: 'Penyelarasan', sub: 'GMP melaksanakan aktiviti penyelarasan mengikut panduan pelaksanaan PBD:', items: [
+    ['5.1', 'Melaksanakan perbincangan dalam panitia bagi menyelaras tahap penguasaan murid merujuk kepada Standard Prestasi yang ditetapkan.', 's'],
+    ['5.2', 'Menentukan tahap penguasaan murid secara adil mengikut keupayaan sebenar murid merujuk kepada Standard Prestasi yang ditetapkan.', 's']] }];
+const gmpId = (s, it) => s.g + it[0];
+const GMP_JENIS_TIN = ['Pemulihan', 'Pengayaan', 'Bimbingan rakan sebaya', 'Latihan tambahan', 'Taksir semula', 'Lain-lain'];
+const GMP_JENIS_CPD = ['Latihan / kursus', 'Bimbingan GKMP/KP', 'PLC / LADAP', 'Taklimat'];
+const GMP_KEPADA = ['GPK / Pentadbir', 'Ibu bapa / penjaga', 'PPD / JPN', 'Lain-lain'];
+const gmp = () => { const g = S.gmp = S.gmp || {}; ['jsu', 'tindak', 'moder', 'lapor', 'cpd'].forEach(k => { if (!Array.isArray(g[k])) g[k] = []; }); g.ans = g.ans || {}; g.foto = g.foto || {}; g.nota = g.nota || {}; return g; };
+let GMPT = { tab: 'ins', jsu: '', from: '', thr: 2 };
+
+/* ---- kalendar: hari sekolah & hari kelas berjadual ---- */
+function gmpSchoolDay(k){
+  const tk = takwim(); if (!tk.terms.some(t => k >= t[0] && k <= t[1])) return false; if (tk.cuti.some(c => k >= c[1] && k <= c[2])) return false;
+  const dow = new Date(k + 'T00:00:00').getDay(); return tk.grp === 'A' ? dow <= 4 : (dow >= 1 && dow <= 5);
+}
+const gmpKelasDijadual = (cid, sj, k) => gmpSchoolDay(k) && classDayStatus(cid, sj, k).ok;
+/* kelas dianggap DIJALANKAN jika sekurang-kurangnya seorang murid kelas itu dinilai pada tarikh itu */
+function gmpKelasLog(cid, sj, from){
+  const list = studentsOf(cid), today = todayKey(), out = []; let start = from;
+  if (!start){ /* lalai: bermula daripada rekod pertama kelas+subjek ini (sebelum itu bukan “tidak dijalankan”, cuma belum guna EduRank) */
+    list.forEach(s => Object.keys(((S.records[s.id] || {})[sj]) || {}).forEach(d => { if (!start || d < start) start = d; })); if (!start) start = today; }
+  for (let k = today; k >= start && out.length < 400; k = addDays(k, -1)){
+    if (!gmpKelasDijadual(cid, sj, k)) continue;
+    const n = list.filter(s => ((S.records[s.id] || {})[sj] || {})[k]).length, t = list.map(s => recTopic(s.id, sj, k)).find(Boolean);
+    out.push({ d: k, n, run: n > 0, today: k === today, topic: t });
+  }
+  return out;
+}
+const gmpFotoKey = (cid, sj, d) => cid + '|' + sj + '|' + d;
+const gmpFotoList = (cid, sj, d) => (gmp().foto[gmpFotoKey(cid, sj, d)] || []);
+const gmpFotoSrc = f => (f && (f.u || PHOTOS[f.k])) || '';
+async function gmpFotoAdd(cid, sj, d, file){
+  const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Gambar tidak dapat dibaca')); }; i.src = u; });
+  const f = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * f); cv.height = Math.round(img.height * f);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const data = await encodeTarget(cv, { maxB: 150 * 1024 }), key = 'kls:' + uid('f'), url = await assetSave(key, data, 'kelas_foto/' + key.slice(4) + '.jpg');
+  const arr = gmp().foto[gmpFotoKey(cid, sj, d)] = gmpFotoList(cid, sj, d).slice(); arr.push({ k: key, u: url || '' }); gmp().foto[gmpFotoKey(cid, sj, d)] = arr; save(true);
+}
+async function gmpFotoDel(cid, sj, d, i){
+  const arr = gmpFotoList(cid, sj, d).slice(), f = arr.splice(i, 1)[0]; if (!f) return; gmp().foto[gmpFotoKey(cid, sj, d)] = arr; delete PHOTOS[f.k]; await idbDel(f.k); if (f.u) fbDeleteUrl(f.u); save(true);
+}
+
+/* ---- bukti automatik daripada EduRank ---- */
+function gmpEv(){
+  const g = gmp(); let recs = 0, subj = 0, rdays = 0;
+  Object.keys(S.records || {}).forEach(sid => Object.keys(S.records[sid] || {}).forEach(sj => { const n = Object.keys(S.records[sid][sj] || {}).length; recs += n; }));
+  subj = S.subjects.filter(x => x.dskp).length;
+  const dates = new Set(); Object.keys(S.records || {}).forEach(sid => Object.keys(S.records[sid] || {}).forEach(sj => Object.keys(S.records[sid][sj] || {}).forEach(d => dates.add(sj + '|' + d)))); rdays = dates.size;
+  return { recs, subj, rdays, quiz: (S.quiz || []).length, refl: Object.keys(S.lessonNote || {}).length, portal: !!(S.murid && S.murid.on), jsu: g.jsu.length, tin: g.tindak.length, tak: g.tindak.filter(x => x.jenis === 'Taksir semula').length,
+    moder: g.moder.length, lapor: g.lapor.length, lat: g.cpd.filter(x => x.jenis === 'Latihan / kursus' || x.jenis === 'PLC / LADAP' || x.jenis === 'Taklimat').length, bim: g.cpd.filter(x => x.jenis === 'Bimbingan GKMP/KP').length,
+    foto: Object.keys(g.foto).filter(k => (g.foto[k] || []).length).length };
+}
+function gmpBukti(id, E){
+  const m = { R1_3: E.subj + ' subjek dipautkan DSKP · ' + E.rdays + ' sesi bertarikh dinilai', R1_4: E.rdays + ' sesi penilaian direkod', R1_5: E.quiz + ' soalan dalam Bank Soalan', R1_6: E.portal ? 'Portal murid aktif' : '', R1_7: E.tak + ' taksir semula direkod', R1_8: E.refl + ' refleksi PdP harian', R1_9: E.recs + ' rekod TP murid · ' + E.rdays + ' sesi', R1_10: E.lapor + ' penyerahan laporan direkod', R1_11: E.jsu + ' JSU disediakan',
+    C2_1: E.lat + ' latihan direkod', C2_2: E.bim + ' bimbingan direkod', C3_1: E.quiz + ' soalan dalam Bank Soalan', C3_2: E.quiz + ' soalan · ' + E.rdays + ' sesi dinilai', C3_3: E.rdays + ' sesi penilaian', C3_4: E.subj + ' subjek DSKP · ' + E.rdays + ' sesi', C4_1: E.recs + ' rekod TP · ' + E.rdays + ' sesi', C4_2: E.tin + ' tindakan susulan direkod', C4_3: E.lapor + ' penyerahan direkod', C5_1: E.moder + ' perbincangan panitia direkod', C5_2: E.recs + ' rekod bukti penguasaan' }[id.replace('.', '_')];
+  return m || '';
+}
+function gmpDraft(id, E){
+  const g = gmp(), dts = a => a.map(x => fmtDate(x.tarikh)).join(', '), nm = a => a.map(x => x.nama || x.jenis).join('; ');
+  const lapD = g.lapor.length ? ' Diserahkan pada ' + dts(g.lapor) + '.' : ' Diserahkan pada [tarikh 1] dan [tarikh 2] kepada [GPK/PK/ibu bapa].';
+  const lat = g.cpd.filter(x => x.jenis !== 'Bimbingan GKMP/KP'), bim = g.cpd.filter(x => x.jenis === 'Bimbingan GKMP/KP');
+  const d = { R1_1: 'Memahami PBD sebagai asas menentukan TP murid. Rekod TP dibuat secara berterusan dalam EduRank.', R1_2: 'Merujuk Panduan Pelaksanaan PBD [edisi/tahun]; TP direkod mengikut Standard Pembelajaran DSKP.',
+    R1_3: 'PBD dilaksanakan mengikut DSKP: ' + E.subj + ' subjek dipautkan DSKP, TP direkod mengikut Standard Pembelajaran.', R1_4: 'Kaedah pentaksiran: kuiz dalam talian, pemerhatian dan [ujian bertulis], merujuk Standard Pembelajaran DSKP.',
+    R1_5: 'Instrumen disediakan dalam Bank Soalan EduRank (' + E.quiz + ' soalan) berdasarkan Standard Pembelajaran DSKP.', R1_6: 'Murid dimaklumkan TP melalui portal murid EduRank dan [secara lisan].',
+    R1_7: 'Murid yang belum menguasai diberi peluang ditaksir semula (' + E.tak + ' rekod taksir semula dalam EduRank).', R1_8: 'Penilaian kendiri melalui Refleksi PdP harian EduRank (' + E.refl + ' refleksi).',
+    R1_9: 'TP direkod dari semasa ke semasa dalam EduRank: ' + E.recs + ' rekod penilaian murid dalam ' + E.rdays + ' sesi.', R1_10: 'Laporan PBD diserahkan ' + E.lapor + ' kali.' + lapD, R1_11: 'Instrumen ujian akhir mengikut JSU (' + E.jsu + ' JSU disediakan dalam EduRank).',
+    C1_1: 'Merujuk Panduan Pengurusan PBS [edisi/tahun] daripada [sumber].', C1_2: 'Merujuk Panduan Pelaksanaan PBD [edisi/tahun]. Pelaksanaan merekod TP ikut Standard Pembelajaran DSKP dalam EduRank.',
+    C2_1: lat.length ? 'Menghadiri ' + lat.map(x => (x.nama || x.jenis) + ' (' + fmtDate(x.tarikh) + ')').join('; ') + '.' : 'Menghadiri [nama latihan] pada [tarikh], dianjurkan oleh [pihak].',
+    C2_2: bim.length ? 'Menerima bimbingan: ' + bim.map(x => (x.nama || 'GKMP/KP') + ' (' + fmtDate(x.tarikh) + (x.nota ? ', ' + x.nota : '') + ')').join('; ') + '.' : 'Menerima bimbingan daripada [GKMP/KP] pada [tarikh] tentang [topik].',
+    C3_1: 'Instrumen disediakan dalam Bank Soalan EduRank (' + E.quiz + ' soalan) berdasarkan Standard Pembelajaran DSKP.', C3_2: 'Instrumen dijana ikut Standard Kandungan & Standard Pembelajaran DSKP, jadi menepati kandungan kurikulum semasa.',
+    C3_3: 'Kaedah dipilih: kuiz dalam talian, ujian bertulis dan pemerhatian; keputusan direkod ke PBD. [Padam yang tidak digunakan]', C3_4: 'Pentaksiran ikut skop DSKP semasa. Rekod TP disimpan ikut Standard Pembelajaran dan tarikh.',
+    C4_1: 'TP direkod dalam EduRank ikut Standard Pembelajaran dan tarikh (' + E.recs + ' rekod). Laporan & Rumusan PBD boleh dijana bila-bila masa.',
+    C4_2: 'Murid TP rendah dikenal pasti melalui Rumusan PBD. Tindakan susulan: ' + (E.tin ? E.tin + ' tindakan direkod (' + Array.from(new Set(g.tindak.map(x => x.jenis))).join(', ') + ').' : '[pemulihan / bimbingan / latihan tambahan, nyatakan tarikh].'),
+    C4_3: 'Laporan PBD' + lapD, C5_1: g.moder.length ? 'Perbincangan panitia pada ' + dts(g.moder) + ' merujuk Standard Prestasi untuk menyelaras TP.' : 'Perbincangan panitia pada [tarikh] merujuk Standard Prestasi untuk menyelaras TP. [Nyatakan minit mesyuarat]',
+    C5_2: 'TP ditentukan berdasarkan bukti sebenar murid (hasil kerja, kuiz, ujian, pemerhatian) yang direkod dalam EduRank, bukan markah semata-mata. Murid yang belum menguasai diberi peluang ditaksir semula.' }[id.replace('.', '_')];
+  return d || '';
+}
+
+/* ---- paparan ---- */
+const gmpInp = 'fld clip-s !py-1 !text-[12px]';
+const gmpBtn = (a, label, cls, extra) => '<button class="btn clip-s !py-1 !px-2 text-[11px] ' + (cls || '') + '" data-g="' + a + '" ' + (extra || '') + '>' + label + '</button>';
+function gmpTabs(){ const T = [['ins', 'Instrumen'], ['kls', 'Kelas'], ['tin', 'Tindakan'], ['jsu', 'JSU'], ['mod', 'Moderasi'], ['lap', 'Laporan'], ['cpd', 'Latihan']];
+  return '<div class="flex gap-1 overflow-x-auto pb-1" style="white-space:nowrap">' + T.map(t => '<button class="btn clip-s !py-1 !px-2 text-[11px] ' + (GMPT.tab === t[0] ? 'btn-o' : '') + '" data-g="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'; }
+function gmpViewIns(){
+  const g = gmp(), E = gmpEv(); let total = 0, done = 0;
+  GMP_SEC.forEach(s => s.items.forEach(it => { total++; if ((g.ans[gmpId(s, it)] || {}).v) done++; }));
+  let h = '<div class="grid grid-cols-2 gap-2"><div><label class="lbl">NAMA GURU</label><input class="' + gmpInp + ' w-full" data-g="meta" data-k="guru" value="' + esc(g.guru || '') + '"></div><div><label class="lbl">SEKOLAH</label><input class="' + gmpInp + ' w-full" data-g="meta" data-k="sek" value="' + esc(g.sek || '') + '"></div></div>' +
+    '<div class="flex items-center gap-2 mt-2"><div class="text-[11px] text-muted flex-1">Diisi <b class="text-cyan">' + done + '/' + total + '</b> · bukti automatik daripada data EduRank. “Cadangan” mengisi catatan — <b>semak &amp; ubah ikut amalan sebenar</b>.</div>' + gmpBtn('print', '<i class="fa-solid fa-print"></i> Cetak', 'btn-o', 'data-v="ins"') + '</div>';
+  GMP_SEC.forEach(s => {
+    h += '<div class="mt-3 font-bold text-[13px] text-orange">' + (s.g === 'R' ? 'PERANAN GMP' : 'BAHAGIAN C · ' + s.n + '. ' + esc(s.title).toUpperCase()) + '</div>' + (s.g === 'R' ? '' : '<div class="text-[11px] text-muted">' + esc(s.sub) + '</div>');
+    s.items.forEach(it => {
+      const id = gmpId(s, it), a = g.ans[id] || {}, bk = gmpBukti(id, E);
+      h += '<div class="panel clip-s p-2 mt-1"><div class="text-[12px] leading-snug"><b>' + it[0] + '</b> ' + esc(it[1]) + '</div><div class="flex flex-wrap items-center gap-1 mt-1">' +
+        (it[2] === 's' ? [1, 2, 3, 4, 5].map(n => '<button class="btn clip-s !py-0.5 !px-2 text-[12px] num ' + (a.v === String(n) ? 'btn-o' : '') + '" data-g="ans" data-id="' + id + '" data-v="' + n + '">' + n + '</button>').join('')
+          : ['Ya', 'Tidak'].map(n => '<button class="btn clip-s !py-0.5 !px-2 text-[12px] ' + (a.v === n ? 'btn-o' : '') + '" data-g="ans" data-id="' + id + '" data-v="' + n + '">' + n + '</button>').join('')) +
+        (bk ? '<span class="text-[10px]" style="color:#4ADE80">✔ ' + esc(bk) + '</span>' : '') + '</div>' +
+        '<textarea rows="2" class="' + gmpInp + ' w-full mt-1" placeholder="Catatan…" data-g="note" data-id="' + id + '">' + esc(a.c || '') + '</textarea>' +
+        '<div class="mt-1">' + gmpBtn('draft', '<i class="fa-solid fa-wand-magic-sparkles text-cyan"></i> Cadangan', '', 'data-id="' + id + '"') + '</div></div>';
+    });
+  });
+  return h;
+}
+function gmpPrintIns(){
+  const g = gmp(), e = esc; const cell = (it, a) => it[2] === 's' ? [1, 2, 3, 4, 5].map(n => '<td style="text-align:center;width:22px">' + (a.v === String(n) ? '<b style="border:1px solid #000;border-radius:50%;padding:0 4px">' + n + '</b>' : n) + '</td>').join('') : '<td colspan="3" style="text-align:center">' + (a.v === 'Ya' ? '<b>Ya ✓</b>' : 'Ya') + '</td><td colspan="2" style="text-align:center">' + (a.v === 'Tidak' ? '<b>Tidak ✓</b>' : 'Tidak') + '</td>';
+  let h = '<div style="text-align:right;font-size:8pt">INSTRUMEN PENJAMINAN MUTU PBD_GMP</div><h3 style="text-align:center;margin:2px 0">LAMPIRAN C</h3><div style="font-size:10pt">Nama: <b>' + e(g.guru || '') + '</b> &nbsp; Sekolah: <b>' + e(g.sek || '') + '</b></div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:9pt;margin-top:6px" border="1" cellpadding="3"><thead><tr style="background:#eee"><th>BIL.</th><th>PERKARA</th><th colspan="5">SKALA</th><th>CATATAN</th></tr></thead><tbody>';
+  GMP_SEC.forEach(s => { h += '<tr><td><b>' + (s.g === 'R' ? '' : s.n) + '</b></td><td colspan="7"><b>' + e(s.title) + '</b>' + (s.sub ? '<br>' + e(s.sub) : '') + '</td></tr>';
+    s.items.forEach(it => { const a = g.ans[gmpId(s, it)] || {}; h += '<tr><td>' + it[0] + '</td><td>' + e(it[1]) + '</td>' + cell(it, a) + '<td>' + e(a.c || '') + '</td></tr>'; }); });
+  $('#printArea').innerHTML = h + '</tbody></table><p style="margin-top:22px;font-size:10pt">Tandatangan : ______________________<br>Nama : ' + e(g.guru || '') + '<br>Tarikh : ' + fmtDate(todayKey()) + '</p>'; window.print();
+}
+function gmpViewKls(){
+  if (!ctxOk()) return '<div class="text-[12px] text-muted mt-3">Pilih <b>Kelas</b> dan <b>Subjek</b> di bahagian atas dahulu.</div>';
+  const cid = S.ui.activeClassId, sj = S.ui.activeSubjectId, log = gmpKelasLog(cid, sj, GMPT.from), run = log.filter(x => x.run).length, no = log.filter(x => !x.run && !x.today).length;
+  let h = '<div class="text-[12px]"><b>' + esc(clsName(cid)) + '</b> · ' + esc(subjName(sj)) + '</div><div class="text-[11px] text-muted leading-snug">Hari <b>berjadual</b> tanpa sebarang penilaian murid dikira <b>kelas tidak dijalankan</b> secara automatik. Tambah gambar bagi setiap kelas yang dijalankan sebagai bukti PdP.</div>' +
+    '<div class="grid grid-cols-3 gap-2 mt-2 text-center num"><div class="panel clip-s p-2"><div class="text-[18px]" style="color:#4ADE80">' + run + '</div><div class="text-[9px] text-muted">DIJALANKAN</div></div><div class="panel clip-s p-2"><div class="text-[18px] text-orange">' + no + '</div><div class="text-[9px] text-muted">TIDAK DIJALANKAN</div></div><div class="panel clip-s p-2"><div class="text-[18px] text-cyan">' + log.filter(x => gmpFotoList(cid, sj, x.d).length).length + '</div><div class="text-[9px] text-muted">BERGAMBAR</div></div></div>' +
+    '<div class="text-[10px] text-muted mt-1">Dikira bermula daripada rekod pertama kelas ini (boleh ubah tarikh mula di bawah).</div><div class="flex gap-2 items-end mt-2"><div class="flex-1"><label class="lbl">DARI TARIKH</label><input type="date" class="' + gmpInp + ' w-full" data-g="from" value="' + esc(GMPT.from || '') + '"></div>' + gmpBtn('print', '<i class="fa-solid fa-print"></i> Cetak laporan bergambar', 'btn-o', 'data-v="kls"') + '</div>';
+  if (!classHasTimetable(cid)) h += '<div class="text-[10px] mt-1" style="color:#FBBF24">Jadual hari kelas belum ditetapkan — semua hari sekolah dianggap hari kelas. Tetapkan jadual supaya “tidak dijalankan” tepat.</div>';
+  log.forEach(x => {
+    const fl = gmpFotoList(cid, sj, x.d), st = x.run ? '<span style="color:#4ADE80">✔ Dijalankan · ' + x.n + ' murid dinilai</span>' : x.today ? '<span style="color:#FBBF24">Hari ini — belum dinilai</span>' : '<span style="color:#E2803B">✖ Kelas tidak dijalankan</span>';
+    h += '<div class="panel clip-s p-2 mt-1"><div class="flex justify-between text-[12px]"><b>' + DAY_NAMES[new Date(x.d + 'T00:00:00').getDay()] + ' ' + fmtDate(x.d) + '</b><span class="text-[11px]">' + st + '</span></div>' +
+      (x.topic ? '<div class="text-[11px] text-muted leading-snug">' + esc(shortTxt((x.topic.t || '') + ' ' + (x.topic.tj || ''), 110)) + '</div>' : '') +
+      (x.run ? '<div class="flex flex-wrap gap-1 mt-1">' + fl.map((f, i) => '<div style="position:relative"><img src="' + esc(gmpFotoSrc(f)) + '" style="width:64px;height:64px;object-fit:cover;border-radius:6px"><button class="btn !p-0" style="position:absolute;top:-4px;right:-4px;width:18px;height:18px;font-size:10px" data-g="fdel" data-d="' + x.d + '" data-i="' + i + '">✕</button></div>').join('') +
+        '<label class="btn clip-s !py-1 !px-2 text-[11px]" style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer"><i class="fa-solid fa-camera text-cyan"></i>Gambar<input type="file" accept="image/*" capture="environment" multiple hidden data-g="fadd" data-d="' + x.d + '"></label></div>' : '') + '</div>';
+  });
+  if (!log.length) h += '<div class="text-[12px] text-muted mt-3">Tiada hari berjadual dalam julat ini.</div>';
+  return h;
+}
+function gmpPrintKls(){
+  const cid = S.ui.activeClassId, sj = S.ui.activeSubjectId, g = gmp(), log = gmpKelasLog(cid, sj, GMPT.from).reverse(), e = esc;
+  $('#printArea').innerHTML = '<h2 style="margin:0">Laporan Bergambar Pelaksanaan Kelas</h2><div style="margin:4px 0 10px">Kelas: <b>' + e(clsName(cid)) + '</b> | Subjek: <b>' + e(subjName(sj)) + '</b> | Guru: ' + e(g.guru || '') + ' | Dijana: ' + fmtDate(todayKey()) + '</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="4"><thead><tr style="background:#eee"><th>Tarikh</th><th>Status</th><th>Tajuk / SK</th><th>Refleksi</th><th>Gambar</th></tr></thead><tbody>' +
+    log.filter(x => !x.today || x.run).map(x => '<tr><td>' + DAY_NAMES[new Date(x.d + 'T00:00:00').getDay()] + '<br>' + fmtDate(x.d) + '</td><td>' + (x.run ? 'Dijalankan<br>(' + x.n + ' murid)' : '<b>Kelas tidak dijalankan</b>') + '</td><td>' + (x.topic ? e((x.topic.t || '') + ' ' + (x.topic.tj || '')) : '') + '</td><td>' + (x.run ? e(reflectBrief(cid, sj, x.d)) : '') + '</td><td>' +
+      gmpFotoList(cid, sj, x.d).map(f => '<img src="' + e(gmpFotoSrc(f)) + '" style="width:110px;height:80px;object-fit:cover;margin:1px">').join('') + '</td></tr>').join('') + '</tbody></table><p style="margin-top:22px">Tandatangan Guru: ______________________ &nbsp; Disahkan oleh: ______________________</p>';
+  setTimeout(() => window.print(), 400);
+}
+function gmpViewTin(){
+  if (!ctxOk()) return '<div class="text-[12px] text-muted mt-3">Pilih <b>Kelas</b> dan <b>Subjek</b> di bahagian atas dahulu.</div>';
+  const g = gmp(), cid = S.ui.activeClassId, sj = S.ui.activeSubjectId, rows = reportRows().filter(r => r.finalTP && r.finalTP <= GMPT.thr), mine = g.tindak.filter(x => x.cid === cid && x.sj === sj).sort((a, b) => b.tarikh.localeCompare(a.tarikh));
+  let h = '<div class="text-[11px] text-muted leading-snug">Murid dengan TP rendah dikesan automatik daripada rekod PBD. Rekod tindakan susulan / taksir semula & lihat kesannya pada TP.</div>' +
+    '<div class="flex gap-2 items-end mt-2"><div><label class="lbl">TP ≤</label><select class="' + gmpInp + '" data-g="thr">' + [1, 2, 3].map(n => '<option ' + (GMPT.thr === n ? 'selected' : '') + '>' + n + '</option>').join('') + '</select></div><div class="flex-1"><label class="lbl">JENIS TINDAKAN</label><select class="' + gmpInp + ' w-full" id="gmpTinJ">' + GMP_JENIS_TIN.map(x => '<option>' + x + '</option>').join('') + '</select></div>' + gmpBtn('tinall', '+ Semua', 'btn-o') + '</div>';
+  h += '<div class="mt-2 text-[12px] font-bold">Murid perlu tindakan (' + rows.length + ')</div>';
+  rows.forEach(r => { const has = mine.some(x => x.sid === r.s.id && x.status !== 'Selesai');
+    h += '<div class="panel clip-s p-2 mt-1 flex items-center gap-2 text-[12px]"><span class="flex-1 truncate">' + esc(r.s.name) + '</span><b class="num" style="color:' + TP_COLOR[r.finalTP] + '">TP' + r.finalTP + '</b>' + (has ? '<span class="text-[10px]" style="color:#4ADE80">ada tindakan</span>' : gmpBtn('tinadd', '+ Tindakan', '', 'data-sid="' + r.s.id + '"')) + '</div>'; });
+  if (!rows.length) h += '<div class="text-[12px] text-muted">Tiada murid pada TP ini.</div>';
+  h += '<div class="mt-3 text-[12px] font-bold">Rekod tindakan (' + mine.length + ')</div>';
+  mine.forEach(x => { const s = stu(x.sid), now = s ? stats(s.id, sj).finalTP : 0, up = now > x.tpB;
+    h += '<div class="panel clip-s p-2 mt-1"><div class="flex items-center gap-2 text-[12px]"><b class="flex-1 truncate">' + esc(s ? s.name : '?') + '</b><span class="num text-[11px]">TP' + x.tpB + ' → <b style="color:' + (up ? '#4ADE80' : '#E2803B') + '">TP' + (now || '-') + '</b>' + (up ? ' ▲' : '') + '</span>' + gmpBtn('tindel', '✕', '', 'data-id="' + x.id + '"') + '</div>' +
+      '<div class="grid grid-cols-3 gap-1 mt-1"><select class="' + gmpInp + '" data-g="tinf" data-id="' + x.id + '" data-k="jenis">' + GMP_JENIS_TIN.map(j => '<option ' + (x.jenis === j ? 'selected' : '') + '>' + j + '</option>').join('') + '</select><input type="date" class="' + gmpInp + '" data-g="tinf" data-id="' + x.id + '" data-k="tarikh" value="' + x.tarikh + '"><select class="' + gmpInp + '" data-g="tinf" data-id="' + x.id + '" data-k="status">' + ['Dirancang', 'Dilaksana', 'Selesai'].map(j => '<option ' + (x.status === j ? 'selected' : '') + '>' + j + '</option>').join('') + '</select></div>' +
+      '<input class="' + gmpInp + ' w-full mt-1" placeholder="Nota / hasil" data-g="tinf" data-id="' + x.id + '" data-k="nota" value="' + esc(x.nota || '') + '"></div>'; });
+  return h + (mine.length ? '<div class="mt-2">' + gmpBtn('print', '<i class="fa-solid fa-print"></i> Cetak rekod tindakan', 'btn-o', 'data-v="tin"') + '</div>' : '');
+}
+function gmpPrintTin(){
+  const g = gmp(), cid = S.ui.activeClassId, sj = S.ui.activeSubjectId, mine = g.tindak.filter(x => x.cid === cid && x.sj === sj).sort((a, b) => a.tarikh.localeCompare(b.tarikh)), e = esc;
+  $('#printArea').innerHTML = '<h2 style="margin:0">Rekod Tindakan Susulan PBD</h2><div style="margin:4px 0 10px">Kelas: <b>' + e(clsName(cid)) + '</b> | Subjek: <b>' + e(subjName(sj)) + '</b> | Dijana: ' + fmtDate(todayKey()) + '</div><table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="4"><thead><tr style="background:#eee"><th>Bil</th><th>Nama</th><th>Tindakan</th><th>Tarikh</th><th>Status</th><th>TP awal</th><th>TP kini</th><th>Nota</th></tr></thead><tbody>' +
+    mine.map((x, i) => { const s = stu(x.sid); return '<tr><td>' + (i + 1) + '</td><td>' + e(s ? s.name : '?') + '</td><td>' + e(x.jenis) + '</td><td>' + fmtDate(x.tarikh) + '</td><td>' + e(x.status) + '</td><td>TP' + x.tpB + '</td><td>' + (s ? 'TP' + (stats(s.id, sj).finalTP || '-') : '') + '</td><td>' + e(x.nota || '') + '</td></tr>'; }).join('') + '</tbody></table><p style="margin-top:22px">Tandatangan Guru: ______________________</p>'; window.print();
+}
+function gmpJsuCur(){ const g = gmp(); return g.jsu.find(x => x.id === GMPT.jsu) || g.jsu[0] || null; }
+const gmpN = v => Math.max(0, parseInt(v, 10) || 0);
+function gmpJsuTot(j){ const t = { r: 0, s: 0, g: 0 }; j.rows.forEach(r => { t.r += gmpN(r.r); t.s += gmpN(r.s); t.g += gmpN(r.g); }); t.n = t.r + t.s + t.g; t.m = t.n * (gmpN(j.mk) || 1); return t; }
+function gmpViewJsu(){
+  const g = gmp(), j = gmpJsuCur();
+  let h = '<div class="text-[11px] text-muted leading-snug">Jadual Spesifikasi Ujian: agihan bilangan item ikut tajuk dan aras kesukaran. Isi, semak taburan, kemudian cetak.</div><div class="flex gap-2 mt-2">' +
+    (g.jsu.length ? '<select class="' + gmpInp + ' flex-1" data-g="jsusel">' + g.jsu.map(x => '<option value="' + x.id + '" ' + (j && j.id === x.id ? 'selected' : '') + '>' + esc(x.nama || 'JSU') + '</option>').join('') + '</select>' : '') + gmpBtn('jsunew', '+ JSU baharu', 'btn-o') + '</div>';
+  if (!j) return h;
+  const t = gmpJsuTot(j), pc = n => t.n ? Math.round(n / t.n * 100) : 0;
+  h += '<div class="grid grid-cols-2 gap-1 mt-2"><div><label class="lbl">NAMA UJIAN</label><input class="' + gmpInp + ' w-full" data-g="jf" data-k="nama" value="' + esc(j.nama || '') + '"></div><div><label class="lbl">SUBJEK</label><input class="' + gmpInp + ' w-full" data-g="jf" data-k="sj" value="' + esc(j.sj || '') + '"></div>' +
+    '<div><label class="lbl">TAHUN / TINGKATAN</label><input class="' + gmpInp + ' w-full" data-g="jf" data-k="thn" value="' + esc(j.thn || '') + '"></div><div><label class="lbl">MASA</label><input class="' + gmpInp + ' w-full" data-g="jf" data-k="masa" value="' + esc(j.masa || '') + '" placeholder="cth. 1 jam"></div><div><label class="lbl">MARKAH / ITEM</label><input type="number" min="1" class="' + gmpInp + ' w-full num" data-g="jf" data-k="mk" value="' + (gmpN(j.mk) || 1) + '"></div></div>' +
+    '<div class="mt-2 overflow-x-auto"><table class="w-full text-[11px]"><thead><tr class="text-muted"><th class="text-left p-1">TAJUK / SP</th><th class="p-1">R</th><th class="p-1">S</th><th class="p-1">T</th><th class="p-1">Jum</th><th></th></tr></thead><tbody>' +
+    j.rows.map((r, i) => '<tr style="border-top:1px solid var(--line)"><td class="p-1"><input class="' + gmpInp + ' w-full" data-g="jr" data-i="' + i + '" data-k="tj" value="' + esc(r.tj || '') + '"></td>' + ['r', 's', 'g'].map(k => '<td class="p-1"><input type="number" min="0" class="' + gmpInp + ' num text-center" style="width:46px" data-g="jr" data-i="' + i + '" data-k="' + k + '" value="' + gmpN(r[k]) + '"></td>').join('') + '<td class="p-1 num text-center"><b data-rt="' + i + '">' + (gmpN(r.r) + gmpN(r.s) + gmpN(r.g)) + '</b></td><td>' + gmpBtn('jrdel', '✕', '', 'data-i="' + i + '"') + '</td></tr>').join('') +
+    '<tr style="border-top:2px solid var(--line)" class="num"><td class="p-1"><b>JUMLAH</b></td><td class="p-1 text-center" id="gmpJR">' + t.r + '</td><td class="p-1 text-center" id="gmpJS">' + t.s + '</td><td class="p-1 text-center" id="gmpJG">' + t.g + '</td><td class="p-1 text-center"><b id="gmpJN">' + t.n + '</b></td><td></td></tr></tbody></table></div>' +
+    '<div class="text-[11px] mt-1 num"><span id="gmpJP">Taburan: R ' + pc(t.r) + '% · S ' + pc(t.s) + '% · T ' + pc(t.g) + '%</span> <span class="text-muted">(cadangan lazim 50 : 30 : 20)</span> · Markah penuh <b id="gmpJM">' + t.m + '</b></div>' +
+    '<div class="flex gap-1 mt-2 flex-wrap">' + gmpBtn('jradd', '+ Baris') + gmpBtn('jrdskp', 'Isi tajuk daripada DSKP') + gmpBtn('print', '<i class="fa-solid fa-print"></i> Cetak', 'btn-o', 'data-v="jsu"') + gmpBtn('jsudel', 'Padam JSU') + '</div>';
+  return h;
+}
+function gmpJsuLive(bd){ const j = gmpJsuCur(); if (!j) return; const t = gmpJsuTot(j), pc = n => t.n ? Math.round(n / t.n * 100) : 0, set = (id, v) => { const c = $('#gmpJ' + id, bd); if (c) c.textContent = v; };
+  j.rows.forEach((r, i) => { const c = $('[data-rt="' + i + '"]', bd); if (c) c.textContent = gmpN(r.r) + gmpN(r.s) + gmpN(r.g); }); set('R', t.r); set('S', t.s); set('G', t.g); set('N', t.n); set('P', 'Taburan: R ' + pc(t.r) + '% · S ' + pc(t.s) + '% · T ' + pc(t.g) + '%'); set('M', t.m); }
+function gmpPrintJsu(){
+  const j = gmpJsuCur(), g = gmp(), e = esc; if (!j) return; const t = gmpJsuTot(j), mk = gmpN(j.mk) || 1;
+  $('#printArea').innerHTML = '<h2 style="margin:0;text-align:center">JADUAL SPESIFIKASI UJIAN (JSU)</h2><div style="margin:6px 0;font-size:10pt">Ujian: <b>' + e(j.nama || '') + '</b> | Subjek: <b>' + e(j.sj || '') + '</b> | Tahun/Tingkatan: <b>' + e(j.thn || '') + '</b> | Masa: ' + e(j.masa || '') + ' | Markah/item: ' + mk + '</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:10pt" border="1" cellpadding="4"><thead><tr style="background:#eee"><th rowspan="2">Bil</th><th rowspan="2">Tajuk / Standard Pembelajaran</th><th colspan="3">Bilangan Item (Aras)</th><th rowspan="2">Jumlah Item</th><th rowspan="2">Markah</th></tr><tr style="background:#eee"><th>Rendah</th><th>Sederhana</th><th>Tinggi</th></tr></thead><tbody>' +
+    j.rows.map((r, i) => { const n = gmpN(r.r) + gmpN(r.s) + gmpN(r.g); return '<tr><td>' + (i + 1) + '</td><td>' + e(r.tj || '') + '</td><td align="center">' + gmpN(r.r) + '</td><td align="center">' + gmpN(r.s) + '</td><td align="center">' + gmpN(r.g) + '</td><td align="center">' + n + '</td><td align="center">' + n * mk + '</td></tr>'; }).join('') +
+    '<tr style="font-weight:bold"><td colspan="2">JUMLAH</td><td align="center">' + t.r + '</td><td align="center">' + t.s + '</td><td align="center">' + t.g + '</td><td align="center">' + t.n + '</td><td align="center">' + t.m + '</td></tr></tbody></table><p style="margin-top:22px;font-size:10pt">Disediakan oleh: ' + e(g.guru || '') + ' ______________________ &nbsp; Disemak oleh: ______________________</p>'; window.print();
+}
+/* senarai log generik: moderasi / laporan / latihan */
+const GMP_LOG = {
+  moder: { title: 'Moderasi Panitia', hint: 'Rekod perbincangan panitia bagi menyelaras TP merujuk Standard Prestasi (bukti 5.1, 5.2).', f: [['tarikh', 'TARIKH', 'date'], ['subj', 'SUBJEK / KELAS', 't'], ['hadir', 'GURU HADIR', 't'], ['agenda', 'AGENDA / TP DISELARAS', 'a'], ['putus', 'KEPUTUSAN', 'a']] },
+  lapor: { title: 'Penyerahan Laporan', hint: 'Rekod laporan tahap penguasaan murid yang diserahkan — sekurang-kurangnya 2 kali setahun (bukti 1.10, 4.3).', f: [['tarikh', 'TARIKH', 'date'], ['jenis', 'JENIS LAPORAN', 't'], ['kepada', 'KEPADA', 's', GMP_KEPADA], ['nota', 'NOTA', 't']] },
+  cpd: { title: 'Latihan & Bimbingan', hint: 'Rekod latihan profesional dan bimbingan GKMP/KP berkaitan PBD (bukti 2.1, 2.2).', f: [['tarikh', 'TARIKH', 'date'], ['jenis', 'JENIS', 's', GMP_JENIS_CPD], ['nama', 'NAMA LATIHAN / PEMBIMBING', 't'], ['nota', 'TOPIK / NOTA', 't']] }
+};
+function gmpViewLog(k){
+  const g = gmp(), L = GMP_LOG[k], arr = g[k].slice().sort((a, b) => b.tarikh.localeCompare(a.tarikh)); const yr = new Date().getFullYear();
+  let h = '<div class="text-[11px] text-muted leading-snug">' + L.hint + '</div>' + (k === 'lapor' ? '<div class="text-[12px] mt-1">Tahun ' + yr + ': <b class="num" style="color:' + (arr.filter(x => (x.tarikh || '').slice(0, 4) == yr).length >= 2 ? '#4ADE80' : '#E2803B') + '">' + arr.filter(x => (x.tarikh || '').slice(0, 4) == yr).length + ' / 2</b> penyerahan</div>' : '') +
+    '<div class="panel clip-s p-2 mt-2" data-form="' + k + '"><div class="grid grid-cols-2 gap-1">' + L.f.map(f => '<div class="' + (f[2] === 'a' ? 'col-span-2' : '') + '"><label class="lbl">' + f[1] + '</label>' + (f[2] === 'a' ? '<textarea rows="2" class="' + gmpInp + ' w-full" data-f="' + f[0] + '"></textarea>' : f[2] === 's' ? '<select class="' + gmpInp + ' w-full" data-f="' + f[0] + '">' + f[3].map(o => '<option>' + o + '</option>').join('') + '</select>' : '<input ' + (f[2] === 'date' ? 'type="date" value="' + todayKey() + '"' : '') + ' class="' + gmpInp + ' w-full" data-f="' + f[0] + '"' + (f[0] === 'subj' && ctxOk() ? ' value="' + esc(subjName(S.ui.activeSubjectId) + ' · ' + clsName(S.ui.activeClassId)) + '"' : '') + '>') + '</div>').join('') + '</div><div class="mt-2">' + gmpBtn('logadd', '+ Simpan', 'btn-o', 'data-k="' + k + '"') + '</div></div>';
+  arr.forEach(x => { h += '<div class="panel clip-s p-2 mt-1 text-[12px]"><div class="flex justify-between"><b>' + fmtDate(x.tarikh) + '</b>' + gmpBtn('logdel', '✕', '', 'data-k="' + k + '" data-id="' + x.id + '"') + '</div>' + L.f.slice(1).map(f => x[f[0]] ? '<div class="text-[11px]"><span class="text-muted">' + f[1] + ':</span> ' + esc(x[f[0]]) + '</div>' : '').join('') + '</div>'; });
+  return h + (arr.length ? '<div class="mt-2">' + gmpBtn('print', '<i class="fa-solid fa-print"></i> Cetak', 'btn-o', 'data-v="' + k + '"') + '</div>' : '');
+}
+function gmpPrintLog(k){
+  const g = gmp(), L = GMP_LOG[k], arr = g[k].slice().sort((a, b) => a.tarikh.localeCompare(b.tarikh)), e = esc;
+  $('#printArea').innerHTML = '<h2 style="margin:0">' + L.title + '</h2><div style="margin:4px 0 10px">Guru: ' + e(g.guru || '') + ' | Sekolah: ' + e(g.sek || '') + ' | Dijana: ' + fmtDate(todayKey()) + '</div><table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="4"><thead><tr style="background:#eee"><th>Bil</th>' + L.f.map(f => '<th>' + f[1] + '</th>').join('') + '</tr></thead><tbody>' +
+    arr.map((x, i) => '<tr><td>' + (i + 1) + '</td>' + L.f.map(f => '<td>' + (f[0] === 'tarikh' ? fmtDate(x.tarikh) : e(x[f[0]] || '')) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p style="margin-top:22px">Tandatangan: ______________________</p>'; window.print();
+}
+function gmpRender(bd){
+  const body = $('.mbody', bd), st = body.scrollTop;
+  body.innerHTML = gmpTabs() + '<div class="mt-2">' + ({ ins: gmpViewIns, kls: gmpViewKls, tin: gmpViewTin, jsu: gmpViewJsu, mod: () => gmpViewLog('moder'), lap: () => gmpViewLog('lapor'), cpd: () => gmpViewLog('cpd') }[GMPT.tab] || gmpViewIns)() + '</div>';
+  body.scrollTop = st;
+}
+function gmpModal(){
+  openModal({ icon: 'fa-clipboard-check', title: 'Penjaminan Mutu PBD (GMP)', body: '', afterOpen: bd => {
+    gmpRender(bd);
+    const g = () => gmp(), el = e => e.target.closest('[data-g]'), rerender = () => gmpRender(bd);
+    bd.addEventListener('click', async e => {
+      const b = el(e); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA') return; const a = b.dataset.g, id = b.dataset.id, v = b.dataset.v, G = g();
+      if (a === 'tab'){ GMPT.tab = v; return rerender(); }
+      if (a === 'ans'){ const o = G.ans[id] = G.ans[id] || {}; o.v = o.v === v ? '' : v; save(); return rerender(); }
+      if (a === 'draft'){ const o = G.ans[id] = G.ans[id] || {}, d = gmpDraft(id, gmpEv()); if (o.c && !(await confirmBox({ title: 'Ganti catatan?', message: 'Catatan sedia ada akan digantikan dengan cadangan.', okText: 'Ganti' }))) return; o.c = d; save(); return rerender(); }
+      if (a === 'print'){ return ({ ins: gmpPrintIns, kls: gmpPrintKls, tin: gmpPrintTin, jsu: gmpPrintJsu }[v] || (() => gmpPrintLog(v)))(); }
+      if (a === 'fdel'){ await gmpFotoDel(S.ui.activeClassId, S.ui.activeSubjectId, b.dataset.d, +b.dataset.i); return rerender(); }
+      if (a === 'tinadd' || a === 'tinall'){ const cid = S.ui.activeClassId, sj = S.ui.activeSubjectId, j = $('#gmpTinJ', bd).value; const rows = reportRows().filter(r => r.finalTP && r.finalTP <= GMPT.thr && (a === 'tinadd' ? r.s.id === b.dataset.sid : !G.tindak.some(x => x.cid === cid && x.sj === sj && x.sid === r.s.id && x.status !== 'Selesai')));
+        rows.forEach(r => G.tindak.push({ id: uid('t'), sid: r.s.id, cid, sj, jenis: j, tarikh: todayKey(), nota: '', tpB: r.finalTP, status: 'Dirancang' })); save(true); toast(rows.length + ' tindakan ditambah.'); return rerender(); }
+      if (a === 'tindel'){ G.tindak = G.tindak.filter(x => x.id !== id); save(true); return rerender(); }
+      if (a === 'jsunew'){ const x = { id: uid('j'), nama: 'Ujian ' + (G.jsu.length + 1), sj: ctxOk() ? subjName(S.ui.activeSubjectId) : '', thn: ctxOk() ? clsName(S.ui.activeClassId) : '', masa: '', mk: 1, rows: [{ tj: '', r: 0, s: 0, g: 0 }] }; G.jsu.push(x); GMPT.jsu = x.id; save(true); return rerender(); }
+      if (a === 'jradd'){ const j = gmpJsuCur(); if (j){ j.rows.push({ tj: '', r: 0, s: 0, g: 0 }); save(); rerender(); } return; }
+      if (a === 'jrdel'){ const j = gmpJsuCur(); if (j){ j.rows.splice(+b.dataset.i, 1); save(); rerender(); } return; }
+      if (a === 'jrdskp'){ const j = gmpJsuCur(), bk = ctxOk() ? subjBook(S.ui.activeSubjectId) : null; if (!j) return; if (!bk) return toast('DSKP subjek aktif belum dipaut / dimuat.', null, true); j.rows = bk.u.map((u, i) => ({ tj: unitName(bk, i), r: 0, s: 0, g: 0 })); save(true); return rerender(); }
+      if (a === 'jsudel'){ if (!(await confirmBox({ danger: true, title: 'Padam JSU', okText: 'Padam', message: 'Padam JSU ini?' }))) return; G.jsu = G.jsu.filter(x => x.id !== GMPT.jsu && x.id !== (gmpJsuCur() || {}).id); GMPT.jsu = ''; save(true); return rerender(); }
+      if (a === 'logadd'){ const k = b.dataset.k, f = b.closest('[data-form]'), o = { id: uid('l') }; $$('[data-f]', f).forEach(i => { o[i.dataset.f] = i.value.trim(); }); if (!o.tarikh) return toast('Isi tarikh.', null, true); G[k].push(o); save(true); toast('Disimpan.'); return rerender(); }
+      if (a === 'logdel'){ const k = b.dataset.k; G[k] = G[k].filter(x => x.id !== id); save(true); return rerender(); }
+    });
+    bd.addEventListener('input', e => { const t = el(e); if (!t) return; const a = t.dataset.g, G = g();
+      if (a === 'note'){ (G.ans[t.dataset.id] = G.ans[t.dataset.id] || {}).c = t.value; save(); }
+      else if (a === 'meta'){ G[t.dataset.k] = t.value; save(); }
+      else if (a === 'tinf'){ const x = G.tindak.find(z => z.id === t.dataset.id); if (x){ x[t.dataset.k] = t.value; save(); } }
+      else if (a === 'jf'){ const j = gmpJsuCur(); if (j){ j[t.dataset.k] = t.value; save(); gmpJsuLive(bd); } }
+      else if (a === 'jr'){ const j = gmpJsuCur(); if (j && j.rows[+t.dataset.i]){ j.rows[+t.dataset.i][t.dataset.k] = t.dataset.k === 'tj' ? t.value : gmpN(t.value); save(); gmpJsuLive(bd); } } });
+    bd.addEventListener('change', async e => { const t = el(e); if (!t) return; const a = t.dataset.g, G = g();
+      if (a === 'jr' || a === 'jf') return;
+      if (a === 'tinf') return;
+      if (a === 'thr'){ GMPT.thr = +t.value; return rerender(); }
+      if (a === 'from'){ GMPT.from = t.value; return rerender(); }
+      if (a === 'jsusel'){ GMPT.jsu = t.value; return rerender(); }
+      if (a === 'fadd'){ const files = Array.from(t.files || []); if (!files.length) return; toast('Memproses ' + files.length + ' gambar…'); for (const f of files){ try { await gmpFotoAdd(S.ui.activeClassId, S.ui.activeSubjectId, t.dataset.d, f); } catch(err){ toast('Gambar gagal: ' + (err.message || err), null, true); } } rerender(); } });
+  } });
 }
 
 /* ============ REFLEKSI PdP HARIAN (gaya RPH) ============
@@ -18105,6 +18382,7 @@ const ACTS = {
     if (y !== new Date().getFullYear()) S.takwim.manualYear = 1;           // pratonton / guna tahun lain secara sengaja
     PLAN_MEMO = {}; save(true); renderTab(); toast('Takwim ' + y + ' digunakan.'); },
   'pbd-sum': () => pbdSummaryModal(),
+  'gmp-open': () => gmpModal(),
   'card-stu': () => teamPick(id => { arenaUi().team = id; save(); renderTab(); }),
   'tpc-topup': topupModal,
   'binder': d => binderModal(d.id),
