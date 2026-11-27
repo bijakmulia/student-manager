@@ -1564,27 +1564,53 @@ function segakParse(txt){
   if (!rows.length) throw new Error('Tiada nama murid dalam JSON.');
   return { tahun, rows };
 }
-/* padanan nama: sama tepat → tanpa jarak → IC4 → token (abaikan BIN/BINTI) */
-const SGK_STOP = { BIN: 1, BINTI: 1, BT: 1, BTE: 1, B: 1, A: 1, L: 1, AP: 1, AL: 1, BN: 1, MOHD: 0 };
+/* padanan nama pintar: tepat → tanpa jarak → IC4 → token (singkatan M./Nur, MOHD=MUHAMMAD, ejaan hampir, nama ringkas) */
+const SGK_CANON = { MOHD: 'MUHAMMAD', MUHD: 'MUHAMMAD', MOHAMAD: 'MUHAMMAD', MUHAMAD: 'MUHAMMAD', MOHAMMAD: 'MUHAMMAD', MOHAMED: 'MUHAMMAD', MOHAMMED: 'MUHAMMAD', MUHAMMED: 'MUHAMMAD', MUHAMED: 'MUHAMMAD', MD: 'MUHAMMAD', MHD: 'MUHAMMAD', MUH: 'MUHAMMAD', MOH: 'MUHAMMAD', MUHAMMAD: 'MUHAMMAD',
+  ABD: 'ABDUL', ABDOL: 'ABDUL', NOOR: 'NUR', NOR: 'NUR', NOORUL: 'NURUL', NORUL: 'NURUL', STI: 'SITI', SYARIFAH: 'SHARIFAH', SHARIFFAH: 'SHARIFAH', SYED: 'SYED', SAYED: 'SYED' };
+/* awalan lazim yang selalu diringkas atau ditinggalkan — berat rendah */
+const SGK_SOFT = new Set(['MUHAMMAD', 'NUR', 'NURUL', 'SITI', 'NIK', 'WAN', 'TENGKU', 'TUNKU', 'SYED', 'SHARIFAH', 'MEGAT', 'PUTERI', 'ABANG', 'DAYANG', 'AWANG', 'NURUL']);
+function sgkToks(n){
+  let t = String(n || '').toUpperCase().replace(/\bA\s*\/\s*[LP]\b/g, ' ').replace(/@/g, ' ').replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  t = t.filter((w, i) => !/^(BIN|BINTI|BINT|BT|BTE|BN|BNT)$/.test(w) && !(w === 'B' && i > 0 && i < t.length - 1));
+  return t.map(w => SGK_CANON[w] || w);
+}
+const sgkW = t => SGK_SOFT.has(t) ? .3 : t.length === 1 ? .5 : 1;
+function sgkLev(a, b){ const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++){ const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function sgkTok(a, b){
+  if (a === b) return 1;
+  if (a.length === 1 || b.length === 1) return a[0] === b[0] ? .8 : 0;                     /* M. = MUHAMMAD, N. = NUR */
+  if (Math.min(a.length, b.length) >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return .85;   /* NUR ~ NURUL, FAD ~ FADIL */
+  if (Math.min(a.length, b.length) >= 4){ const s = 1 - sgkLev(a, b) / Math.max(a.length, b.length); if (s >= .75) return s; }  /* FADIL ~ FADHIL */
+  return 0;
+}
+function sgkNameScore(x, y){
+  let A = sgkToks(x), B = sgkToks(y); if (!A.length || !B.length) return 0;
+  const wA = A.reduce((m, t) => m + sgkW(t), 0), wB = B.reduce((m, t) => m + sgkW(t), 0);
+  if (wA > wB){ [A, B] = [B, A]; }
+  const wS = Math.min(wA, wB), wL = Math.max(wA, wB), used = {}; let mS = 0, mL = 0, hard = 0;
+  A.slice().sort((x, y) => sgkW(y) - sgkW(x)).forEach(t => { let best = 0, bj = -1;   /* nama penuh dipadankan dahulu, singkatan/awalan kemudian */
+    B.forEach((u, j) => { if (used[j]) return; const m = sgkTok(t, u) * (sgkW(t) === 1 && sgkW(u) < 1 ? .5 : 1); if (m > best){ best = m; bj = j; } });
+    if (bj < 0) return; used[bj] = 1; mS += sgkW(t) * best; mL += sgkW(B[bj]) * best; if (sgkW(t) === 1 && sgkW(B[bj]) === 1 && best >= .75) hard++; });
+  if (!hard) return 0;                                                                     /* mesti ada sekurang-kurangnya satu nama sebenar sepadan */
+  return .7 * (mS / wS) + .3 * (mL / wL);
+}
 function sgkScore(r, s){
   const a = normName(r.nama), b = normName(s.name);
   if (a === b) return 1;
   if (a.replace(/ /g, '') === b.replace(/ /g, '')) return .98;
-  if (r.ic4 && s.ic4 && String(s.ic4) === r.ic4) return .95;
-  const tk = n => n.split(' ').filter(w => w && !SGK_STOP[w]).map(w => w.replace(/^(MUHD|MOHD|MOHAMAD|MUHAMAD|MUHAMMAD|MOHAMMAD|MOHAMED)$/, 'MUHAMMAD'));
-  const A = tk(a), B = tk(b); if (!A.length || !B.length) return 0;
-  const sb = new Set(B), sa = new Set(A); let hit = 0; sa.forEach(w => { if (sb.has(w)) hit++; });
-  let sc = Math.min(.9, hit / Math.max(sa.size, sb.size));
-  if (b.length >= 6 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) sc = Math.max(sc, .85);   /* nama ringkas dalam EduRank */
-  return sc;
+  if (r.ic4 && s.ic4 && String(s.ic4) === r.ic4) return .96;
+  return Math.min(.92, sgkNameScore(r.nama, s.name));
 }
 function segakMatch(rows, pool){
-  const pairs = [];
-  rows.forEach((r, i) => pool.forEach(s => { const sc = sgkScore(r, s); if (sc >= .6) pairs.push({ i, s: s.id, sc }); }));
+  const pairs = [], best = rows.map(() => []);
+  rows.forEach((r, i) => pool.forEach(s => { const sc = sgkScore(r, s); if (sc >= .6){ pairs.push({ i, s: s.id, sc }); best[i].push(sc); } }));
   pairs.sort((x, y) => y.sc - x.sc);
   const used = {}, map = {};
-  pairs.forEach(p => { if (map[p.i] === undefined && !used[p.s]){ map[p.i] = p.s; used[p.s] = 1; } });
-  return rows.map((r, i) => ({ r, sid: map[i] || '', sc: map[i] ? pairs.find(p => p.i === i && p.s === map[i]).sc : 0 }));
+  pairs.forEach(p => { if (map[p.i] === undefined && !used[p.s]){ map[p.i] = p; used[p.s] = 1; } });
+  return rows.map((r, i) => { const p = map[i]; if (!p) return { r, sid: '', sc: 0 };
+    const b2 = best[i].sort((x, y) => y - x); const amb = b2.length > 1 && b2[1] >= p.sc - .08 && p.sc < .95;
+    return { r, sid: p.s, sc: p.sc, amb }; });
 }
 function segakImportModal(){
   if (!S.students.length) return toast('Daftar pelajar dahulu.', null, true);
@@ -1628,7 +1654,7 @@ function segakImportModal(){
         '<div class="text-[12px] font-bold">' + esc(x.r.nama) + (x.r.ic4 ? ' <span class="text-muted num text-[10px]">…' + esc(x.r.ic4) + '</span>' : '') + '</div>' +
         '<div class="text-[10px] mt-0.5">U1: ' + tag(x.r.u1) + ' &nbsp;|&nbsp; U2: ' + tag(x.r.u2) + '</div>' +
         '<select class="fld clip-s mt-1 !text-[12px] !py-1" data-sgi="' + i + '">' + opts(x.sid) + '</select>' +
-        (x.sid && x.sc < .95 ? '<div class="text-[10px] mt-0.5" style="color:#FFC24D">Padanan anggaran — sila sahkan.</div>' : '') +
+        (x.sid && (x.amb || x.sc < .8) ? '<div class="text-[10px] mt-0.5" style="color:#FFC24D"><i class="fa-solid fa-triangle-exclamation"></i> ' + (x.amb ? 'Ada nama lain yang hampir sama' : 'Padanan anggaran') + ' — sila sahkan.</div>' : x.sid && x.sc < .95 ? '<div class="text-[10px] mt-0.5" style="color:#00F0FF"><i class="fa-solid fa-wand-magic-sparkles"></i> Padanan pintar (nama ringkas / singkatan)</div>' : '') +
       '</div>').join('');
   };
   bd.addEventListener('input', e => { if (e.target.id === 'sgJson') draw(); });
@@ -1637,7 +1663,7 @@ function segakImportModal(){
     const i = e.target.dataset.sgi; if (i === undefined) return;
     const v = e.target.value;
     if (v) matched.forEach((x, j) => { if (j !== +i && x.sid === v){ x.sid = ''; const o = $('[data-sgi="' + j + '"]', bd); if (o) o.value = ''; } });
-    matched[+i].sid = v; matched[+i].sc = 1;
+    matched[+i].sid = v; matched[+i].sc = 1; matched[+i].amb = false;
   });
   bd.addEventListener('click', e => {
     const b = e.target.closest('[data-sg]'); if (!b) return;
@@ -1653,7 +1679,7 @@ function segakImportModal(){
       let n = 0;
       matched.forEach(x => { if (!x.sid) return; const s = stu(x.sid); if (!s) return;
         s.segak = s.segak || {};
-        s.segak[parsed.tahun] = { u1: x.r.u1, u2: x.r.u2, umur: x.r.umur, kelas: x.r.kelas, nama: x.r.nama, at: Date.now() };
+        s.segak[parsed.tahun] = { u1: x.r.u1, u2: x.r.u2, umur: x.r.umur, jt: x.r.jantina, kelas: x.r.kelas, nama: x.r.nama, at: Date.now() };
         n++; });
       if (!n) return toast('Tiada murid dipadankan.', null, true);
       save(true); closeModal(id); renderTab();
@@ -1677,39 +1703,127 @@ function segakCard(s){
   return ys.map(y => { const d = s.segak[y];
     return '<div class="lbl mt-4">SEGAK ' + esc(y) + (d.umur ? ' · UMUR ' + d.umur : '') + '</div><div class="grid grid-cols-2 gap-2 mt-1">' + segakTestHtml(d.u1, 'Ujian 1') + segakTestHtml(d.u2, 'Ujian 2') + '</div>'; }).join('');
 }
-function segakViewModal(){
-  const cidA = S.ui.activeClassId && baseClasses().some(c => c.id === S.ui.activeClassId) ? S.ui.activeClassId : ((baseClasses()[0] || {}).id || '');
+/* ---------- Statistik SEGAK ---------- */
+const SGK_LV = [['T', 'Kecergasan Tinggi', '#4ADE80'], ['C', 'Cergas', '#00F0FF'], ['K', 'Kurang Cergas', '#FFC24D'], ['X', 'Tidak Cergas', '#E23B3B']];
+const SGK_BL = [['K', 'Kurus', '#FFC24D'], ['N', 'Normal', '#4ADE80'], ['B', 'Berlebihan', '#FF8A00'], ['O', 'Obes', '#E23B3B']];
+const sgkLv = s => { s = String(s || '').toUpperCase(); return !s ? '' : s.indexOf('TINGGI') >= 0 ? 'T' : s.indexOf('KURANG') >= 0 ? 'K' : s.indexOf('TIDAK') >= 0 ? 'X' : s.indexOf('CERGAS') >= 0 ? 'C' : ''; };
+const sgkBl = s => { s = String(s || '').toUpperCase(); return !s ? '' : s.indexOf('OBES') >= 0 ? 'O' : s.indexOf('BERLEBIH') >= 0 ? 'B' : s.indexOf('KURUS') >= 0 ? 'K' : s.indexOf('NORMAL') >= 0 ? 'N' : ''; };
+const sgkFit = u => u && (sgkLv(u.s) === 'T' || sgkLv(u.s) === 'C');
+const sgkAvg = a => a.length ? a.reduce((m, v) => m + v, 0) / a.length : null;
+const sgkF1 = v => v === null ? '–' : (Math.round(v * 10) / 10).toFixed(1);
+const sgkPc = (n, d) => d ? Math.round(n / d * 100) : 0;
+/* bar bertindan: segmen dengan jurang 2px, label nama + bilangan di bawah (bukan warna semata) */
+function sgkStack(label, cnt, L, total){
+  const n = L.reduce((m, l) => m + (cnt[l[0]] || 0), 0);
+  if (!n) return '<div class="mt-2"><div class="text-[11px] font-bold">' + label + '</div><div class="text-[11px] text-muted">Tiada data</div></div>';
+  return '<div class="mt-2"><div class="flex justify-between text-[11px]"><b>' + label + '</b><span class="num" style="color:#9CA3AF">' + n + ' murid</span></div>' +
+    '<div class="flex mt-1" style="gap:2px;height:14px">' + L.filter(l => cnt[l[0]]).map(l => '<div title="' + l[1] + ': ' + cnt[l[0]] + ' murid (' + sgkPc(cnt[l[0]], n) + '%)" style="flex:' + cnt[l[0]] + ';background:' + l[2] + ';border-radius:3px;min-width:4px"></div>').join('') + '</div>' +
+    '<div class="flex flex-wrap gap-x-3 mt-1 text-[10px]">' + L.filter(l => cnt[l[0]]).map(l => '<span><i class="fa-solid fa-square" style="color:' + l[2] + ';font-size:8px"></i> ' + l[1] + ' <b class="num">' + cnt[l[0]] + '</b> <span style="color:#9CA3AF">(' + sgkPc(cnt[l[0]], n) + '%)</span></span>').join('') + '</div></div>';
+}
+function sgkTile(lbl, val, sub, col){
+  return '<div class="panel clip-s p-2"><div class="text-[9px] tracking-wider" style="color:#9CA3AF">' + lbl + '</div><div class="num font-bold text-[20px] leading-tight" style="color:' + (col || '#fff') + '">' + val + '</div><div class="text-[10px]" style="color:#9CA3AF">' + (sub || '') + '</div></div>';
+}
+function segakStatsHtml(L, yr, multi){
+  const D = L.map(s => ({ s, d: s.segak && s.segak[yr] })).filter(x => x.d);
+  if (!D.length) return '<div class="text-[12px] text-muted text-center mt-6">Tiada data SEGAK ' + esc(yr) + ' untuk pilihan ini.</div>';
+  const U1 = D.filter(x => x.d.u1), U2 = D.filter(x => x.d.u2), last = x => x.d.u2 || x.d.u1;
+  const cnt = (A, k, f) => { const c = {}; A.forEach(x => { const u = x.d[k], v = u ? f(f === sgkBl ? u.sb : u.s) : ''; if (v) c[v] = (c[v] || 0) + 1; }); return c; };
+  const fit1 = U1.filter(x => sgkFit(x.d.u1)).length, fit2 = U2.filter(x => sgkFit(x.d.u2)).length;
+  const p1 = sgkPc(fit1, U1.length), p2 = sgkPc(fit2, U2.length), hasU2 = U2.length > 0;
+  const j1 = sgkAvg(U1.map(x => x.d.u1.j).filter(v => v !== null)), j2 = sgkAvg(U2.map(x => x.d.u2.j).filter(v => v !== null));
+  const nNorm = D.filter(x => sgkBl(last(x).sb) === 'N').length, nBl = D.filter(x => sgkBl(last(x).sb)).length;
+  const dl = hasU2 && U1.length ? p2 - p1 : null;
+  const arrow = v => v === null ? '' : v > 0 ? '<span style="color:#4ADE80">▲ ' + v + '</span>' : v < 0 ? '<span style="color:#E23B3B">▼ ' + (-v) + '</span>' : '<span style="color:#9CA3AF">= 0</span>';
+  /* komponen */
+  const comp = SGK_T.map(t => ({ k: t[0], n: t[1], a: sgkAvg(U1.map(x => x.d.u1[t[0]]).filter(v => v !== null && v !== undefined)), b: sgkAvg(U2.map(x => x.d.u2[t[0]]).filter(v => v !== null && v !== undefined)) }));
+  const lastAvg = c => c.b !== null ? c.b : c.a;
+  const weak = comp.filter(c => lastAvg(c) !== null).sort((x, y) => lastAvg(x) - lastAvg(y))[0];
+  const strong = comp.filter(c => lastAvg(c) !== null).sort((x, y) => lastAvg(y) - lastAvg(x))[0];
+  /* perubahan */
+  const both = D.filter(x => x.d.u1 && x.d.u2 && x.d.u1.j !== null && x.d.u2.j !== null);
+  const up = both.filter(x => x.d.u2.j > x.d.u1.j), dn = both.filter(x => x.d.u2.j < x.d.u1.j), eq = both.length - up.length - dn.length;
+  const drops = both.map(x => ({ x, d: x.d.u2.j - x.d.u1.j })).filter(o => o.d < 0).sort((a, b) => a.d - b.d).slice(0, 5);
+  /* perlu perhatian */
+  const watch = D.map(x => { const u = last(x), r = []; if (sgkLv(u.s) === 'X') r.push(['Tidak cergas', '#E23B3B']); if (sgkBl(u.sb) === 'O') r.push(['Obes', '#E23B3B']); if (sgkBl(u.sb) === 'K') r.push(['Kurus', '#FFC24D']); return { x, r }; }).filter(o => o.r.length);
+  /* rumusan */
+  const ins = [];
+  if (hasU2 && U1.length) ins.push('Murid cergas ke atas ' + (dl < 0 ? 'merosot' : dl > 0 ? 'meningkat' : 'kekal') + ' daripada <b>' + p1 + '%</b> (Ujian 1) kepada <b>' + p2 + '%</b> (Ujian 2).');
+  else ins.push('<b>' + (hasU2 ? p2 : p1) + '%</b> murid berstatus cergas ke atas.');
+  if (weak) ins.push('Komponen paling lemah: <b>' + esc(weak.n) + '</b> (purata ' + sgkF1(lastAvg(weak)) + '/5)' + (strong && strong !== weak ? '; paling kuat: <b>' + esc(strong.n) + '</b> (' + sgkF1(lastAvg(strong)) + '/5).' : '.'));
+  const nOb = D.filter(x => sgkBl(last(x).sb) === 'O').length, nLb = D.filter(x => sgkBl(last(x).sb) === 'B').length;
+  if (nOb + nLb) ins.push('<b>' + (nOb + nLb) + '</b> murid (' + sgkPc(nOb + nLb, D.length) + '%) berlebihan berat badan atau obes.');
+  if (watch.length) ins.push('<b>' + watch.length + '</b> murid perlu perhatian (senarai di bawah).');
+  /* jantina */
+  const g = { L: D.filter(x => x.d.jt === 'L'), P: D.filter(x => x.d.jt === 'P') };
+  const sec = (t, ic, body) => '<div class="panel clip-s p-3 mt-2"><div class="text-[12px] font-bold tracking-wide"><i class="fa-solid ' + ic + ' text-orange"></i> ' + t + '</div>' + body + '</div>';
+  let h = '<div class="panel clip-s p-3 mt-2" style="border-color:#FF8A00"><div class="text-[11px] font-bold text-orange"><i class="fa-solid fa-lightbulb"></i> RUMUSAN</div><div class="text-[12px] mt-1" style="line-height:1.5">' + ins.join(' ') + '</div></div>';
+  h += '<div class="grid grid-cols-2 gap-2 mt-2">' +
+    sgkTile('DATA SEGAK', D.length + '<span class="text-[12px]" style="color:#9CA3AF">/' + L.length + '</span>', 'murid ada rekod') +
+    sgkTile('CERGAS KE ATAS', (hasU2 ? p2 : p1) + '%', (dl !== null ? arrow(dl) + ' mata % dari Ujian 1' : (hasU2 ? 'Ujian 2' : 'Ujian 1')), (hasU2 ? p2 : p1) >= 50 ? '#4ADE80' : '#FFC24D') +
+    sgkTile('PURATA JUMLAH SKOR', sgkF1(hasU2 ? j2 : j1) + '<span class="text-[12px]" style="color:#9CA3AF">/20</span>', j1 !== null && j2 !== null ? 'Ujian 1: ' + sgkF1(j1) + ' → Ujian 2: ' + sgkF1(j2) : '') +
+    sgkTile('BMI NORMAL', sgkPc(nNorm, nBl) + '%', nNorm + ' daripada ' + nBl + ' murid', sgkPc(nNorm, nBl) >= 70 ? '#4ADE80' : '#FFC24D') + '</div>';
+  h += sec('Status Kecergasan', 'fa-heart-pulse', sgkStack('Ujian 1', cnt(U1, 'u1', sgkLv), SGK_LV) + (hasU2 ? sgkStack('Ujian 2', cnt(U2, 'u2', sgkLv), SGK_LV) : ''));
+  h += sec('Status BMI', 'fa-weight-scale', sgkStack('Ujian 1', cnt(U1, 'u1', sgkBl), SGK_BL) + (hasU2 ? sgkStack('Ujian 2', cnt(U2, 'u2', sgkBl), SGK_BL) : ''));
+  const bar = (v, col, ttl) => '<div class="flex items-center gap-2" title="' + ttl + '"><div class="flex-1" style="height:8px;background:rgba(255,255,255,.06);border-radius:4px"><div style="width:' + (v === null ? 0 : v / 5 * 100) + '%;height:8px;background:' + col + ';border-radius:4px"></div></div><span class="num text-[10px] w-[26px] text-right">' + sgkF1(v) + '</span></div>';
+  h += sec('Purata Skor Ikut Komponen (maks 5)', 'fa-dumbbell',
+    '<div class="flex gap-3 text-[10px] mt-1"><span><i class="fa-solid fa-square" style="color:#6B7280;font-size:8px"></i> Ujian 1</span>' + (hasU2 ? '<span><i class="fa-solid fa-square" style="color:#00F0FF;font-size:8px"></i> Ujian 2</span>' : '') + '</div>' +
+    comp.map(c => '<div class="mt-2"><div class="text-[11px]' + (c === weak ? ' font-bold' : '') + '" style="color:' + (c === weak ? '#FFC24D' : '#fff') + '">' + esc(c.n) + (c === weak ? ' · paling lemah' : '') + '</div>' +
+      bar(c.a, '#6B7280', esc(c.n) + ' Ujian 1: ' + sgkF1(c.a)) + (hasU2 ? bar(c.b, '#00F0FF', esc(c.n) + ' Ujian 2: ' + sgkF1(c.b)) : '') + '</div>').join(''));
+  if (both.length) h += sec('Perubahan Ujian 1 → Ujian 2 (jumlah skor)', 'fa-arrow-trend-up',
+    '<div class="grid grid-cols-3 gap-2 mt-2 text-center">' + [['Meningkat', up.length, '#4ADE80', 'fa-arrow-up'], ['Sama', eq, '#9CA3AF', 'fa-equals'], ['Menurun', dn.length, '#E23B3B', 'fa-arrow-down']].map(o =>
+      '<div class="panel clip-s p-2"><i class="fa-solid ' + o[3] + '" style="color:' + o[2] + '"></i><div class="num font-bold text-[18px]">' + o[1] + '</div><div class="text-[10px]" style="color:#9CA3AF">' + o[0] + ' · ' + sgkPc(o[1], both.length) + '%</div></div>').join('') + '</div>' +
+    (drops.length ? '<div class="text-[11px] font-bold mt-2">Penurunan terbesar</div>' + drops.map(o => '<div class="flex justify-between text-[11px] py-0.5" style="border-top:1px solid var(--line)"><span class="truncate">' + esc(o.x.s.name) + '</span><span class="num">' + o.x.d.u1.j + ' → ' + o.x.d.u2.j + ' <b style="color:#E23B3B">' + o.d + '</b></span></div>').join('') : ''));
+  if (g.L.length && g.P.length){
+    const gf = A => { const u = A.filter(x => last(x)); return sgkPc(u.filter(x => sgkFit(last(x))).length, u.length); };
+    const gj = A => sgkAvg(A.map(x => last(x).j).filter(v => v !== null));
+    h += sec('Lelaki vs Perempuan', 'fa-venus-mars', '<div class="grid grid-cols-2 gap-2 mt-2">' +
+      [['Lelaki', g.L], ['Perempuan', g.P]].map(o => '<div class="panel clip-s p-2"><div class="text-[11px] font-bold">' + o[0] + ' <span class="num" style="color:#9CA3AF">(' + o[1].length + ')</span></div><div class="text-[11px] mt-1">Cergas ke atas: <b class="num">' + gf(o[1]) + '%</b></div><div class="text-[11px]">Purata skor: <b class="num">' + sgkF1(gj(o[1])) + '</b>/20</div></div>').join('') + '</div>');
+  }
+  if (multi){
+    const byC = {}; D.forEach(x => { (byC[x.s.classId] = byC[x.s.classId] || []).push(x); });
+    const rows = Object.keys(byC).map(c => ({ c, n: byC[c].length, p: sgkPc(byC[c].filter(x => sgkFit(last(x))).length, byC[c].length) })).sort((a, b) => b.p - a.p);
+    h += sec('Banding Kelas (cergas ke atas, ujian terkini)', 'fa-ranking-star', rows.map(r => '<div class="flex items-center gap-2 mt-2 text-[11px]" title="' + esc(clsName(r.c)) + ': ' + r.p + '%"><span class="w-[38%] truncate">' + esc(clsName(r.c)) + '</span><div class="flex-1" style="height:8px;background:rgba(255,255,255,.06);border-radius:4px"><div style="width:' + r.p + '%;height:8px;background:#00F0FF;border-radius:4px"></div></div><span class="num w-[60px] text-right">' + r.p + '% <span style="color:#9CA3AF">(' + r.n + ')</span></span></div>').join(''));
+  }
+  if (watch.length) h += sec('Murid Perlu Perhatian', 'fa-triangle-exclamation', '<div class="text-[10px] mt-1" style="color:#9CA3AF">Ikut ujian terkini. Tekan nama untuk buka profil.</div>' +
+    watch.map(o => '<button class="w-full flex items-center justify-between gap-2 py-1 text-left" style="border-top:1px solid var(--line)" data-sgp="' + o.x.s.id + '"><span class="text-[11px] truncate">' + esc(o.x.s.name) + '</span><span class="flex gap-1 shrink-0">' + o.r.map(t => '<span class="tag !text-[9px]" style="border-color:' + t[1] + ';color:' + t[1] + '">' + t[0] + '</span>').join('') + '</span></button>').join(''));
+  return h;
+}
+function segakViewModal(tab){
   const yrs = [...new Set(S.students.flatMap(sgkYears))].sort().reverse();
-  if (!yrs.length) return toast('Belum ada data SEGAK — import dahulu.', null, true);
-  let cid = cidA, yr = yrs[0];
-  const id = openModal({ icon: 'fa-heart-pulse', title: 'Rekod SEGAK Kelas', body: '<div id="sgV"></div>',
+  if (!yrs.length) return toast('Belum ada data SEGAK — import di Tetapan → Maklumat SEGAK.', null, true);
+  let cid = S.ui.activeClassId && baseClasses().some(c => c.id === S.ui.activeClassId) ? S.ui.activeClassId : '', yr = yrs[0], tb = tab || 'stat';
+  const id = openModal({ icon: 'fa-heart-pulse', title: 'SEGAK', body: '<div id="sgV"></div>',
     footer: '<button class="btn clip-s flex-1" data-close="1">Tutup</button><button class="btn btn-o clip-s flex-1" data-sv="print"><i class="fa-solid fa-print"></i> Cetak</button>' });
   const bd = $('[data-modal="' + id + '"]');
-  const list = () => S.students.filter(s => s.classId === cid).sort((a, b) => a.name.localeCompare(b.name));
+  const list = () => S.students.filter(s => !cid || s.classId === cid).sort((a, b) => a.name.localeCompare(b.name));
   const draw = () => {
-    const L = list(), cnt = {}, ada = L.filter(s => s.segak && s.segak[yr]);
-    ada.forEach(s => { const u = s.segak[yr].u2 || s.segak[yr].u1; const k = (u && u.s) || '–'; cnt[k] = (cnt[k] || 0) + 1; });
+    const L = list();
     const st = u => u ? '<span class="num" style="color:' + SGK_COL(u.s) + '">' + (u.j ?? '–') + '</span>' : '<span class="text-muted">–</span>';
-    $('#sgV', bd).innerHTML = '<div class="grid grid-cols-2 gap-2"><select id="sgvC" class="fld clip-s">' + baseClasses().map(c => '<option value="' + c.id + '"' + (c.id === cid ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' +
-      '<select id="sgvY" class="fld clip-s num">' + yrs.map(y => '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>' +
-      '<div class="text-[11px] text-muted mt-2">' + ada.length + '/' + L.length + ' murid ada data. Status terkini: ' + (Object.keys(cnt).map(k => '<b style="color:' + SGK_COL(k) + '">' + esc(k) + ' ' + cnt[k] + '</b>').join(' · ') || '–') + '</div>' +
-      '<table class="w-full text-[11px] mt-2"><thead><tr class="text-muted"><th class="text-left p-1">Nama</th><th class="p-1">BMI</th><th class="p-1">U1</th><th class="p-1">U2</th><th class="p-1">Status</th></tr></thead><tbody>' +
-      L.map(s => { const d = s.segak && s.segak[yr]; if (!d) return '<tr style="border-top:1px solid var(--line)"><td class="p-1">' + esc(s.name) + '</td><td colspan="4" class="p-1 text-center text-muted">tiada data</td></tr>';
+    const tbl = '<table class="w-full text-[11px] mt-2"><thead><tr style="color:#9CA3AF"><th class="text-left p-1">Nama</th><th class="p-1">BMI</th><th class="p-1">U1</th><th class="p-1">U2</th><th class="p-1">Status</th></tr></thead><tbody>' +
+      L.map(s => { const d = s.segak && s.segak[yr]; if (!d) return '<tr style="border-top:1px solid var(--line)"><td class="p-1">' + esc(s.name) + '</td><td colspan="4" class="p-1 text-center" style="color:#9CA3AF">tiada data</td></tr>';
         const u = d.u2 || d.u1 || {};
-        return '<tr style="border-top:1px solid var(--line)"><td class="p-1">' + esc(s.name) + '</td><td class="p-1 text-center num" style="color:' + SGK_BCOL(u.sb) + '">' + (u.bmi ?? '–') + '</td><td class="p-1 text-center">' + st(d.u1) + '</td><td class="p-1 text-center">' + st(d.u2) + '</td><td class="p-1 text-center text-[9px]" style="color:' + SGK_COL(u.s) + '">' + esc(u.s || '–') + '</td></tr>'; }).join('') +
-      '</tbody></table>';
+        return '<tr style="border-top:1px solid var(--line);cursor:pointer" data-sgp="' + s.id + '"><td class="p-1">' + esc(s.name) + '</td><td class="p-1 text-center num" style="color:' + SGK_BCOL(u.sb) + '">' + (u.bmi ?? '–') + '</td><td class="p-1 text-center">' + st(d.u1) + '</td><td class="p-1 text-center">' + st(d.u2) + '</td><td class="p-1 text-center text-[9px]" style="color:' + SGK_COL(u.s) + '">' + esc(u.s || '–') + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('#sgV', bd).innerHTML = '<div class="grid grid-cols-2 gap-2"><select id="sgvC" class="fld clip-s"><option value="">Semua kelas</option>' + baseClasses().map(c => '<option value="' + c.id + '"' + (c.id === cid ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' +
+      '<select id="sgvY" class="fld clip-s num">' + yrs.map(y => '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>' +
+      '<div class="grid grid-cols-2 gap-1 mt-2">' + [['stat', 'fa-chart-column', 'Statistik'], ['list', 'fa-table-list', 'Senarai Murid']].map(t => '<button class="btn clip-s !py-1.5 text-[12px] ' + (t[0] === tb ? 'btn-o' : '') + '" data-svt="' + t[0] + '"><i class="fa-solid ' + t[1] + '"></i> ' + t[2] + '</button>').join('') + '</div>' +
+      (tb === 'stat' ? segakStatsHtml(L, yr, !cid) : tbl);
   };
   draw();
   bd.addEventListener('change', e => { if (e.target.id === 'sgvC'){ cid = e.target.value; draw(); } if (e.target.id === 'sgvY'){ yr = e.target.value; draw(); } });
   bd.addEventListener('click', e => {
+    const t = e.target.closest('[data-svt]'); if (t){ tb = t.dataset.svt; draw(); $('#sgV', bd).scrollIntoView({ block: 'start' }); return; }
+    const p = e.target.closest('[data-sgp]'); if (p){ closeModal(id); return openProfile(p.dataset.sgp); }
     if (!e.target.closest('[data-sv="print"]')) return;
-    const L = list(), e2 = esc, c = u => u ? (u.j ?? '') : '';
-    $('#printArea').innerHTML = '<h2 style="margin:0;text-align:center">REKOD SEGAK ' + e2(yr) + '</h2><div style="text-align:center;margin:4px 0 10px;font-size:11pt">Kelas: <b>' + e2(clsName(cid)) + '</b></div>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="3"><thead><tr style="background:#eee"><th rowspan="2">Bil</th><th rowspan="2">Nama</th><th colspan="4">Ujian 1</th><th colspan="4">Ujian 2</th></tr>' +
+    const L = list(), e2 = esc, c = u => u ? (u.j ?? '') : '', D = L.filter(s => s.segak && s.segak[yr]);
+    const cn = (k, f, L2) => { const o = {}; D.forEach(s => { const u = s.segak[yr][k]; const v = u && f(L2 === SGK_BL ? u.sb : u.s); if (v) o[v] = (o[v] || 0) + 1; }); return L2.map(l => l[1] + ': ' + (o[l[0]] || 0)).join(' &nbsp; '); };
+    $('#printArea').innerHTML = '<h2 style="margin:0;text-align:center">REKOD SEGAK ' + e2(yr) + '</h2><div style="text-align:center;margin:4px 0 8px;font-size:11pt">Kelas: <b>' + e2(cid ? clsName(cid) : 'Semua kelas') + '</b> · ' + D.length + '/' + L.length + ' murid ada data</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:8px" border="1" cellpadding="3"><tr style="background:#eee"><th></th><th>Status kecergasan</th><th>Status BMI</th></tr>' +
+      ['u1', 'u2'].map((k, i) => '<tr><td><b>Ujian ' + (i + 1) + '</b></td><td>' + cn(k, sgkLv, SGK_LV) + '</td><td>' + cn(k, sgkBl, SGK_BL) + '</td></tr>').join('') + '</table>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:9pt" border="1" cellpadding="3"><thead><tr style="background:#eee"><th rowspan="2">Bil</th><th rowspan="2">Nama</th>' + (cid ? '' : '<th rowspan="2">Kelas</th>') + '<th colspan="4">Ujian 1</th><th colspan="4">Ujian 2</th></tr>' +
       '<tr style="background:#eee"><th>BMI</th><th>Status BMI</th><th>Skor</th><th>Status</th><th>BMI</th><th>Status BMI</th><th>Skor</th><th>Status</th></tr></thead><tbody>' +
-      L.map((s, i) => { const d = (s.segak && s.segak[yr]) || {}, a = d.u1, b = d.u2;
+      L.map((s, i) => { const d = (s.segak && s.segak[yr]) || {};
         const cel = u => u ? '<td align="center">' + (u.bmi ?? '') + '</td><td>' + e2(u.sb || '') + '</td><td align="center">' + c(u) + '</td><td>' + e2(u.s || '') + '</td>' : '<td></td><td></td><td></td><td></td>';
-        return '<tr><td align="center">' + (i + 1) + '</td><td>' + e2(s.name) + '</td>' + cel(a) + cel(b) + '</tr>'; }).join('') +
+        return '<tr><td align="center">' + (i + 1) + '</td><td>' + e2(s.name) + '</td>' + (cid ? '' : '<td>' + e2(clsName(s.classId)) + '</td>') + cel(d.u1) + cel(d.u2) + '</tr>'; }).join('') +
       '</tbody></table>';
     window.print();
   });
@@ -2482,6 +2596,7 @@ function viewReport(){
     '<div class="flex gap-1">' +
       '<button class="btn btn-o clip-s !py-1 !px-2 text-[12px]" data-act="pbd-sum"><i class="fa-solid fa-file-arrow-down"></i> Rumusan</button>' +
       '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="gmp-open"><i class="fa-solid fa-clipboard-check text-orange"></i> Mutu</button>' +
+      '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="sgk-view"><i class="fa-solid fa-heart-pulse text-orange"></i> SEGAK</button>' +
       '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="rpm"><i class="fa-solid fa-table-list text-orange"></i> RPM</button>' +
       '<button class="btn btn-c clip-s !py-1 !px-2 text-[12px]" data-act="rep-csv"><i class="fa-solid fa-file-csv"></i></button>' +
       '<button class="btn clip-s !py-1 !px-2 text-[12px]" data-act="rep-print"><i class="fa-solid fa-print text-cyan"></i></button>' +
@@ -2732,7 +2847,7 @@ function viewSettings(){
     '<div class="text-[12px] text-muted leading-relaxed">Import keputusan SEGAK (BMI, 4 ujian fizikal, status kecergasan — Ujian 1 &amp; 2) dari PDF <b>Laporan SEGAK Individu</b>. Salin prompt → tampal ke Gemini bersama PDF → tampal jawapan di sini. Data masuk automatik ke profil murid mengikut nama.</div>' +
     '<div class="text-[11px] mt-2"><b class="num text-cyan">' + nS + '</b>/' + S.students.length + ' murid ada data SEGAK.</div>' +
     '<button class="btn btn-o clip-s w-full mt-2 text-[13px]" data-act="sgk-imp"><i class="fa-solid fa-file-import"></i> Import SEGAK (PDF → Gemini)</button>' +
-    '<button class="btn clip-s w-full mt-2 text-[13px]" data-act="sgk-view"><i class="fa-solid fa-table-list text-cyan"></i> Rekod SEGAK Kelas</button>' +
+    '<button class="btn clip-s w-full mt-2 text-[13px]" data-act="sgk-view"><i class="fa-solid fa-chart-column text-cyan"></i> Statistik &amp; Rekod SEGAK</button>' +
     (S.fields.length ? '<details class="mt-3"><summary class="text-[11px] text-muted" style="cursor:pointer">Medan profil tambahan lama (' + S.fields.length + ')</summary>' + S.fields.map(f=>listRow(f.label,'fld',f.id)).join('') + '</details>' : '')); }
 
   const cfg = fbCfgGet(), bm = !!(BM_FB && BM_FB.apiKey), pullPush = FB.on ? '<div class="flex gap-2 mt-2">' +
