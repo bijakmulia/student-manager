@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klinik Frisbee – Program Pasca UASA 2026</title>
+<meta name="theme-color" content="#0F3D2E">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0a2a20;overflow:hidden;}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+#stage>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;display:none;overflow:hidden;}
+#stage>section.on{display:flex;}
+#stage section *{box-sizing:border-box;}
+.ic{display:inline-flex;flex-shrink:0}
+.vid .ic{color:#F5C518}
+.fig svg{display:block}
+x-shape{display:block}
+section { padding:128px; background:#F7F5EC; color:#0F3D2E; font-family:'Rubik', Arial, sans-serif; display:flex; flex-direction:column; }
+section.dark { background:#0F3D2E; color:#F7F5EC; }
+section.accent { background:#F28C28; color:#14261D; }
+h1, h2, h3 { font-family:'Oswald', 'Trebuchet MS', sans-serif; margin:0; text-transform:uppercase; line-height:1.05; }
+h1 { font-size:120px; font-weight:700; }
+h2 { font-size:72px; font-weight:700; }
+h3 { font-size:40px; font-weight:600; }
+p { font-size:32px; line-height:1.4; margin:0; color:#3E5A4D; }
+section.dark p { color:#CFE3D6; }
+section.dark h2, section.dark h1 { color:#F7F5EC; }
+.eyebrow { font-family:'Oswald', sans-serif; font-size:28px; letter-spacing:4px; text-transform:uppercase; color:#C9661A; font-weight:600; margin-bottom:16px; }
+section.dark .eyebrow { color:#F5C518; }
+section.accent .eyebrow { color:#14261D; }
+.hi { color:#F5C518; }
+.lead { font-size:34px; color:#3E5A4D; margin-top:16px; }
+section.dark .lead { color:#CFE3D6; }
+.bar { width:160px; height:10px; background:#F28C28; margin:32px 0; }
+
+.cols { display:flex; gap:40px; margin-top:44px; }
+.card { flex:1; background:#FFFFFF; border-radius:24px; padding:36px; border-top:12px solid #F28C28; display:flex; flex-direction:column; gap:14px; }
+.card.g { border-top-color:#1F7A4D; }
+.card h3 { color:#0F3D2E; font-size:38px; }
+.card .ct { font-size:28px; color:#3E5A4D; line-height:1.4; }
+.tag { font-family:'Oswald', sans-serif; font-size:26px; font-weight:600; text-transform:uppercase; background:#F5C518; color:#14261D; padding:6px 22px; border-radius:40px; align-self:flex-start; }
+
+.vid { display:flex; align-items:center; gap:18px; background:#0F3D2E; border-radius:60px; padding:16px 36px; align-self:flex-start; margin-top:32px; }
+section.dark .vid { background:#1F7A4D; }
+.vid x-icon { color:#F5C518; width:40px; height:40px; }
+.vid .vt { font-size:28px; color:#F7F5EC; font-weight:500; }
+.vid .vt a { color:#F7F5EC; }
+
+.list { display:flex; flex-direction:column; gap:22px; margin-top:44px; }
+.row { display:flex; gap:32px; align-items:center; }
+.num { font-family:'Oswald', sans-serif; font-size:40px; font-weight:700; color:#F7F5EC; background:#1F7A4D; border-radius:50%; width:80px; height:80px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.row .txt { font-size:32px; line-height:1.35; color:#0F3D2E; }
+section.dark .row .txt { color:#F7F5EC; }
+section.dark .num { background:#F28C28; color:#14261D; }
+
+table { width:100%; margin-top:36px; font-size:28px; color:#0F3D2E; }
+th { text-align:left; }
+thead, tr.h { background:#0F3D2E; color:#F7F5EC; }
+td.t { color:#C9661A; }
+
+.stairs { display:flex; gap:28px; align-items:flex-start; margin-top:36px; }
+.stair { flex:1; background:#FFFFFF; border-radius:24px; padding:30px; border-top:12px solid #F28C28; display:flex; flex-direction:column; gap:10px; }
+.stair .ct { font-size:26px; color:#3E5A4D; line-height:1.35; }
+.stair h3 { font-size:36px; color:#0F3D2E; }
+
+.teams { display:flex; gap:32px; margin-top:36px; }
+.team { flex:1; border-radius:24px; padding:30px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.team .n { font-family:'Oswald', sans-serif; font-size:110px; font-weight:700; line-height:1; }
+.team .nm { font-family:'Oswald', sans-serif; font-size:40px; font-weight:600; text-transform:uppercase; }
+.merah { background:#C23B3B; } .merah p { color:#FBFBF8; }
+.biru { background:#2D5FBF; } .biru p { color:#FBFBF8; }
+.kuning { background:#F5C518; } .kuning p { color:#14261D; }
+.hijau { background:#1F7A4D; } .hijau p { color:#FBFBF8; }
+
+.split { display:flex; gap:56px; margin-top:36px; align-items:center; flex:1; }
+.split .side { flex:1; display:flex; flex-direction:column; gap:20px; }
+.fig { position:relative; flex-shrink:0; }
+.lbl { position:absolute; font-family:'Oswald', sans-serif; font-size:28px; font-weight:600; color:#0F3D2E; text-transform:uppercase; }
+section.dark .lbl { color:#F7F5EC; }
+
+.timer { width:1664px; height:20px; background:#2A5A47; border-radius:10px; overflow:hidden; margin-top:24px; }
+.timer .fill { width:1664px; height:20px; background:#F5C518; transform:translateX(-1664px); animation:countdown 10s linear both; }
+.q { font-size:48px; line-height:1.25; color:#F7F5EC; font-weight:500; margin-top:36px; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:36px; }
+.opt { display:flex; align-items:center; gap:24px; background:#FBFBF8; border-radius:20px; padding:22px 32px; }
+.opt .l { font-family:'Oswald', sans-serif; font-size:36px; font-weight:700; color:#F7F5EC; background:#0F3D2E; border-radius:50%; width:64px; height:64px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.opt .o { font-size:32px; color:#0F3D2E; }
+.answer { margin-top:32px; background:#F5C518; color:#14261D; font-size:36px; font-weight:500; padding:20px 40px; border-radius:20px; align-self:flex-start; }
+
+.up { animation:up .6s ease both; animation-delay:calc(var(--i, 0) * 150ms); }
+.pop { animation:pop .5s ease both; animation-delay:calc(var(--i, 0) * 150ms); }
+.flyin { animation:flyin 1.1s ease-out both; }
+.fragment { opacity:0; transform:translateY(24px); transition:opacity .4s ease, transform .4s ease; }
+.fragment.visible { opacity:1; transform:translateY(0); }
+@keyframes up { from { opacity:0; transform:translateY(30px); } }
+@keyframes pop { from { opacity:0; transform:scale(0.6); } }
+@keyframes flyin { from { opacity:0; transform:translateX(-900px) rotate(-25deg); } }
+@keyframes countdown { from { transform:translateX(0); } to { transform:translateX(-1664px); } }
+
+.fragment.visible{opacity:1;transform:translateY(0)}
+#nav{position:fixed;bottom:10px;right:10px;display:flex;gap:8px;z-index:9;font-family:Rubik,Arial,sans-serif}
+#nav button{background:rgba(15,61,46,.85);color:#F7F5EC;border:1px solid #F5C518;border-radius:10px;font-size:16px;padding:8px 14px;cursor:pointer}
+#cnt{color:#F7F5EC;background:rgba(15,61,46,.85);padding:8px 12px;border-radius:10px;font-size:16px}
+#prog{position:fixed;left:0;top:0;height:5px;background:#F28C28;z-index:9;transition:width .3s}
+</style></head><body>
+<div id="prog"></div>
+<div id="stage">
+<section id="cover" class="dark" style="justify-content:center">
+<div style="position:absolute;left:1180px;top:150px;width:560px;height:240px" class="flyin">
+<svg aria-label="Frisbee oren sedang terbang" width="560" height="240" viewBox="0 0 560 240"><path d="M10 150 L160 130 M30 190 L170 160 M60 110 L170 115" stroke="#F5C518" stroke-width="8" stroke-linecap="round" opacity="0.7"/><ellipse cx="360" cy="130" rx="190" ry="62" fill="#C9661A"/><ellipse cx="360" cy="118" rx="190" ry="58" fill="#F28C28"/><ellipse cx="360" cy="110" rx="130" ry="34" fill="#F6A65A"/><ellipse cx="360" cy="110" rx="70" ry="16" fill="none" stroke="#FBE3C6" stroke-width="5"/></svg>
+</div>
+<p class="eyebrow">Program Pasca UASA 2026 · Minggu 6</p>
+<h1 class="up">Klinik<br><span class="hi">Frisbee</span></h1>
+<div class="bar"></div>
+<p class="up" style="--i:2;font-size:40px;color:#F7F5EC">Dewan · 8.00 – 10.00 pagi</p>
+<p class="up" style="--i:3;margin-top:12px">Belajar → Latih → Main. Lepas rehat, kita bertanding!</p>
+
+</section>
+
+<section id="aliran">
+<p class="eyebrow">Aliran sesi pagi</p>
+<h2>8.00 – 10.00 di dewan</h2>
+<table>
+<tr class="h"><th style="width:22%">Masa</th><th style="width:20%">Aras</th><th>Aktiviti</th></tr>
+<tr><td class="t">8.00 – 8.10</td><td>Pembukaan</td><td>Taklimat + bahagi kumpulan</td></tr>
+<tr><td class="t">8.10 – 8.20</td><td>Persediaan</td><td>Memanaskan badan</td></tr>
+<tr><td class="t">8.20 – 8.35</td><td>Aras 1</td><td>Cara pegang + lontaran backhand</td></tr>
+<tr><td class="t">8.35 – 8.45</td><td>Aras 1</td><td>Cara tangkap: pancake &amp; ketam</td></tr>
+<tr><td class="t">8.45 – 8.50</td><td>Soalan pantas</td><td>Soalan 1</td></tr>
+<tr><td class="t">8.50 – 9.05</td><td>Aras 2</td><td>Forehand + pivot (kumpulan bertiga)</td></tr>
+<tr><td class="t">9.05 – 9.15</td><td>Aras 3</td><td>Peraturan Ultimate + soalan 2</td></tr>
+<tr><td class="t">9.15 – 9.45</td><td>Aras 3–4</td><td>Permainan Hantar 5 → Ultimate mini</td></tr>
+<tr><td class="t">9.45 – 10.00</td><td>Penutup</td><td>Soalan 3, regangan, rumusan</td></tr>
+</table>
+
+</section>
+
+<section id="ansur-maju">
+<p class="eyebrow">Ansur maju</p>
+<h2>Naik setapak demi setapak</h2>
+<div class="stairs">
+<div class="stair up" style="--i:0;margin-top:330px"><p class="tag">Aras 1</p><h3>Statik</h3><p class="ct">Berpasangan, jarak dekat, berdiri tetap</p></div>
+<div class="stair up" style="--i:1;margin-top:220px;border-top-color:#F5C518"><p class="tag">Aras 2</p><h3>Jarak &amp; pivot</h3><p class="ct">Jarak bertambah, guna kaki pivot</p></div>
+<div class="stair up" style="--i:2;margin-top:110px;border-top-color:#2D5FBF"><p class="tag">Aras 3</p><h3>Bergerak</h3><p class="ct">Lari, tangkap, hantar dalam kumpulan</p></div>
+<div class="stair up" style="--i:3;border-top-color:#1F7A4D"><p class="tag">Aras 4</p><h3>Ada lawan</h3><p class="ct">Permainan kecil dengan pengawal dan zon gol</p></div>
+</div>
+
+</section>
+
+<section id="kumpulan">
+<p class="eyebrow">Bahagi kumpulan</p>
+<h2>Kira 1 – 2 – 3 – 4!</h2>
+<p class="lead">Semua berbaris, kira bergilir. Nombor kamu = pasukan kamu hari ini.</p>
+<div class="teams">
+<div class="team merah pop" style="--i:0"><p class="n">1</p><p class="nm">Merah</p></div>
+<div class="team biru pop" style="--i:1"><p class="n">2</p><p class="nm">Biru</p></div>
+<div class="team kuning pop" style="--i:2"><p class="n">3</p><p class="nm">Kuning</p></div>
+<div class="team hijau pop" style="--i:3"><p class="n">4</p><p class="nm">Hijau</p></div>
+</div>
+<div class="cols" style="margin-top:36px">
+<div class="card g up" style="--i:4"><h3>Latihan</h3><p class="ct">Berpasangan dengan rakan sepasukan, 1 frisbee setiap pasangan</p></div>
+<div class="card g up" style="--i:5"><h3>Pivot</h3><p class="ct">Bertiga dalam pasukan yang sama</p></div>
+<div class="card g up" style="--i:6"><h3>Permainan</h3><p class="ct">Merah lwn Biru · Kuning lwn Hijau</p></div>
+</div>
+
+</section>
+
+<section id="panas">
+<p class="eyebrow">8.10 · Memanaskan badan</p>
+<h2>Panaskan badan, 10 minit</h2>
+<div class="list">
+<div class="row up" style="--i:0"><div class="num">1</div><p class="txt"><b>Jog keliling dewan</b>, 2 minit</p></div>
+<div class="row up" style="--i:1"><div class="num">2</div><p class="txt"><b>Dinamik</b>: hayun lengan, putar bahu, pergelangan dan jari, 3 minit</p></div>
+<div class="row up" style="--i:2"><div class="num">3</div><p class="txt"><b>Lari &amp; Henti</b>: 1 wisel = lari, 2 wisel = berhenti atas satu kaki (pivot!), 3 minit</p></div>
+<div class="row up" style="--i:3"><div class="num">4</div><p class="txt"><b>Regangan</b> lengan, bahu dan betis, 2 minit</p></div>
+</div>
+<div class="card g up" style="--i:4;margin-top:40px;flex:0;flex-direction:row;align-items:center;gap:28px;padding:28px 36px">
+<span class="ic" style="color:#C9661A;width:56px;height:56px"><svg viewBox="0 0 24 24" width="56" height="56" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 15h-2v2h2v-2zm0-8h-2v6h2V9z"/></svg></span>
+<p class="ct" style="font-size:30px"><b>Keselamatan dewan:</b> lontar paras dada, jauh dari kipas, lampu dan tingkap. Jangan lontar ke arah muka.</p>
+</div>
+
+</section>
+
+<section id="pegang">
+<p class="eyebrow">Aras 1 · 8.20</p>
+<h2>Cara pegang frisbee</h2>
+<div class="split">
+<div class="fig pop" style="width:640px;height:520px">
+<svg aria-label="Pandangan atas tangan memegang frisbee: ibu jari di atas, jari lain di bawah rim" width="640" height="520" viewBox="0 0 640 520"><circle cx="350" cy="260" r="220" fill="#F28C28"/><circle cx="350" cy="260" r="170" fill="none" stroke="#F6A65A" stroke-width="10"/><circle cx="350" cy="260" r="90" fill="none" stroke="#FBE3C6" stroke-width="5"/><ellipse cx="80" cy="262" rx="76" ry="120" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/><rect x="120" y="188" width="170" height="34" rx="17" fill="none" stroke="#7A3306" stroke-width="5" stroke-dasharray="12 8"/><rect x="120" y="300" width="160" height="34" rx="17" fill="none" stroke="#7A3306" stroke-width="5" stroke-dasharray="12 8"/><rect x="120" y="340" width="140" height="32" rx="16" fill="none" stroke="#7A3306" stroke-width="5" stroke-dasharray="12 8"/><rect x="110" y="238" width="230" height="56" rx="28" fill="#E9B98F" stroke="#8A5A3C" stroke-width="5"/><ellipse cx="318" cy="266" rx="16" ry="20" fill="#F6DCC2"/></svg>
+<p class="lbl" style="left:360px;top:200px;width:260px;color:#14261D">Ibu jari: atas</p>
+<p class="lbl" style="left:110px;top:430px;width:420px">Garis putus = jari di bawah</p>
+</div>
+<div class="side">
+<div class="row up" style="--i:1"><div class="num">1</div><p class="txt">Ibu jari <b>rata di atas</b> frisbee</p></div>
+<div class="row up" style="--i:2"><div class="num">2</div><p class="txt">Jari lain <b>di bawah</b>, rapat pada rim</p></div>
+<div class="row up" style="--i:3"><div class="num">3</div><p class="txt">Genggam <b>kemas</b>, macam bersalam</p></div>
+<div class="vid up" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><p class="vt"><a target="_blank" rel="noopener" href="https://youtu.be/oN1bzPCKkGE">Tonton: Asas lontaran backhand (YouTube)</a></p></div>
+</div>
+</div>
+
+</section>
+
+<section id="backhand">
+<p class="eyebrow">Aras 1 · Lontaran backhand</p>
+<h2>Pegang · Langkah · Snap!</h2>
+<div class="cols">
+<div class="card pop" style="--i:0;align-items:center"><svg aria-label="Tangan memegang frisbee" width="300" height="180" viewBox="0 0 300 180"><ellipse cx="170" cy="104" rx="120" ry="42" fill="#C9661A"/><ellipse cx="170" cy="96" rx="120" ry="40" fill="#F28C28"/><ellipse cx="170" cy="90" rx="78" ry="22" fill="#F6A65A"/><rect x="24" y="72" width="130" height="34" rx="17" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/></svg><h3>1. Pegang</h3><p class="ct" style="text-align:center">Badan menyisi sasaran, bahu lontar ke arah rakan</p></div>
+<div class="card pop" style="--i:1;align-items:center;border-top-color:#F5C518"><svg aria-label="Tapak kaki melangkah ke depan" width="300" height="180" viewBox="0 0 300 180"><ellipse cx="80" cy="120" rx="30" ry="50" fill="#0F3D2E"/><ellipse cx="220" cy="70" rx="30" ry="50" fill="#1F7A4D"/><path d="M110 120 Q150 100 178 82" fill="none" stroke="#F28C28" stroke-width="10" stroke-linecap="round"/><path d="M168 62 L196 76 L170 98 Z" fill="#F28C28"/></svg><h3>2. Langkah</h3><p class="ct" style="text-align:center">Tarik frisbee ke belakang, langkah kaki depan ke arah rakan</p></div>
+<div class="card pop" style="--i:2;align-items:center;border-top-color:#1F7A4D"><svg aria-label="Frisbee berpusing terbang lurus" width="300" height="180" viewBox="0 0 300 180"><path d="M20 70 L90 70 M10 100 L84 100 M30 130 L92 130" stroke="#F5C518" stroke-width="8" stroke-linecap="round"/><ellipse cx="200" cy="104" rx="90" ry="32" fill="#C9661A"/><ellipse cx="200" cy="98" rx="90" ry="30" fill="#F28C28"/><path d="M140 40 Q200 10 262 40" fill="none" stroke="#0F3D2E" stroke-width="7" stroke-linecap="round"/><path d="M252 22 L270 46 L242 50 Z" fill="#0F3D2E"/></svg><h3>3. Snap!</h3><p class="ct" style="text-align:center">Hayun lurus, kibas pergelangan, lepas frisbee mendatar</p></div>
+</div>
+<div class="vid up" style="--i:3"><span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><p class="vt"><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=frisbee+backhand+tutorial+shorts">Tonton: Video pendek backhand (YouTube Shorts)</a></p></div>
+
+</section>
+
+<section id="latih-jarak">
+<p class="eyebrow">Aras 1 → 2 · Latihan berpasangan</p>
+<h2>Tangga jarak: 3m → 5m → 8m</h2>
+<div class="fig" style="width:1664px;height:300px;margin-top:28px">
+<svg aria-label="Rajah latihan: pelontar di kiri, kon pada 3, 5 dan 8 meter, frisbee bergerak antara pelontar dan rakan" width="1664" height="300" viewBox="0 0 1664 300"><rect x="0" y="0" width="1664" height="300" rx="24" fill="#E8E2CC"/><line x1="120" y1="150" x2="1260" y2="150" stroke="#C9BFA0" stroke-width="4" stroke-dasharray="14 12"/><circle cx="120" cy="150" r="44" fill="#C23B3B"/><circle cx="520" cy="150" r="44" fill="#2D5FBF"/><path d="M500 230 L520 190 L540 230 Z" fill="#F28C28"/><path d="M800 230 L820 190 L840 230 Z" fill="#F28C28"/><path d="M1240 230 L1260 190 L1280 230 Z" fill="#F28C28"/><path d="M840 150 L960 150 M1100 150 L1200 150" stroke="#1F7A4D" stroke-width="8" stroke-linecap="round" opacity="0.6"/><path d="M1190 132 L1216 150 L1190 168 Z" fill="#1F7A4D" opacity="0.6"/><ellipse cx="170" cy="140" rx="30" ry="10" fill="#F28C28" stroke="#C9661A" stroke-width="3"><animateMotion dur="3s" repeatCount="indefinite" path="M0 0 Q150 -90 300 0 Q150 -40 0 0"/></ellipse></svg>
+<p class="lbl" style="left:70px;top:206px;width:120px;text-align:center">Kamu</p>
+<p class="lbl" style="left:460px;top:60px;width:120px;text-align:center">Rakan</p>
+<p class="lbl" style="left:470px;top:240px;width:100px;text-align:center">3m</p>
+<p class="lbl" style="left:770px;top:240px;width:100px;text-align:center">5m</p>
+<p class="lbl" style="left:1210px;top:240px;width:100px;text-align:center">8m</p>
+</div>
+<div class="cols">
+<div class="card g up" style="--i:0"><h3>Naik</h3><p class="ct">10 tangkapan berjaya berturut-turut → rakan undur ke kon seterusnya</p></div>
+<div class="card up" style="--i:1"><h3>Sasaran</h3><p class="ct">Lontar ke paras dada rakan, frisbee mendatar</p></div>
+<div class="card up" style="--i:2;border-top-color:#C23B3B"><h3>Turun</h3><p class="ct">Gagal 3 kali berturut → maju semula satu kon</p></div>
+</div>
+
+</section>
+
+<section id="tangkap">
+<p class="eyebrow">Aras 1 · 8.35</p>
+<h2>Cara tangkap</h2>
+<div class="cols">
+<div class="card g pop" style="--i:0;align-items:center"><svg aria-label="Tangkapan pancake: satu tangan di atas, satu di bawah frisbee" width="420" height="230" viewBox="0 0 420 230"><rect x="130" y="14" width="160" height="54" rx="27" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/><path d="M210 74 L210 88" stroke="#0F3D2E" stroke-width="6"/><path d="M200 82 L210 96 L220 82 Z" fill="#0F3D2E"/><ellipse cx="210" cy="118" rx="140" ry="20" fill="#F28C28" stroke="#C9661A" stroke-width="4"/><path d="M210 158 L210 144" stroke="#0F3D2E" stroke-width="6"/><path d="M200 150 L210 136 L220 150 Z" fill="#0F3D2E"/><rect x="130" y="164" width="160" height="54" rx="27" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/></svg><h3>Pancake</h3><p class="ct" style="text-align:center">Dua tangan, satu atas satu bawah, <b>tepuk</b>! Untuk frisbee paras dada.</p></div>
+<div class="card pop" style="--i:1;align-items:center"><svg aria-label="Tangkapan ketam: tangan bentuk C mencengkam tepi frisbee" width="420" height="230" viewBox="0 0 420 230"><ellipse cx="190" cy="118" rx="150" ry="24" fill="#F28C28" stroke="#C9661A" stroke-width="4"/><path d="M320 44 Q392 118 320 192" fill="none" stroke="#E9B98F" stroke-width="40" stroke-linecap="round"/><path d="M320 44 Q392 118 320 192" fill="none" stroke="#8A5A3C" stroke-width="4" stroke-dasharray="1 0" opacity="0.4"/></svg><h3>Ketam (C)</h3><p class="ct" style="text-align:center">Tangan bentuk huruf C cengkam tepi. Untuk frisbee tinggi atau rendah.</p></div>
+</div>
+<div class="vid up" style="--i:2"><span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><p class="vt"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=bB-zFGj3XGM">Tonton: Jenis-jenis tangkapan (YouTube)</a></p></div>
+
+</section>
+
+<section id="soalan1" class="dark">
+<p class="eyebrow">Soalan pantas 1 · 10 saat!</p>
+<div class="timer"><div class="fill"></div></div>
+<p class="q up">Semasa memegang frisbee untuk backhand, di manakah ibu jari diletakkan?</p>
+<div class="opts">
+<div class="opt pop" style="--i:1"><p class="l">A</p><p class="o">Di bawah rim</p></div>
+<div class="opt pop" style="--i:2"><p class="l">B</p><p class="o">Rata di atas frisbee</p></div>
+<div class="opt pop" style="--i:3"><p class="l">C</p><p class="o">Di tepi luar rim</p></div>
+<div class="opt pop" style="--i:4"><p class="l">D</p><p class="o">Di tengah bawah frisbee</p></div>
+</div>
+<p class="answer fragment">Jawapan: B · Ibu jari rata di atas, jari lain di bawah</p>
+
+</section>
+
+<section id="forehand">
+<p class="eyebrow">Aras 2 · 8.50</p>
+<h2>Forehand (flick)</h2>
+<div class="split">
+<div class="fig pop" style="width:560px;height:480px">
+<svg aria-label="Pandangan bawah frisbee: jari telunjuk dan jari tengah di bawah rim, ibu jari di atas" width="560" height="480" viewBox="0 0 560 480"><circle cx="250" cy="240" r="200" fill="#F28C28"/><circle cx="250" cy="240" r="150" fill="none" stroke="#F6A65A" stroke-width="10"/><ellipse cx="500" cy="240" rx="60" ry="100" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/><rect x="330" y="196" width="150" height="34" rx="17" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/><rect x="340" y="240" width="140" height="34" rx="17" fill="#E9B98F" stroke="#8A5A3C" stroke-width="4"/><rect x="300" y="300" width="170" height="40" rx="20" fill="none" stroke="#7A3306" stroke-width="5" stroke-dasharray="12 8"/></svg>
+<p class="lbl" style="left:60px;top:200px;width:260px;color:#14261D">2 jari: bawah</p>
+<p class="lbl" style="left:90px;top:410px;width:420px">Putus = ibu jari di atas</p>
+</div>
+<div class="side">
+<p class="tag up">Pilihan · untuk yang dah mahir backhand</p>
+<div class="row up" style="--i:1"><div class="num">1</div><p class="txt">Jari telunjuk + tengah <b>di bawah rim</b> (macam tanda "peace")</p></div>
+<div class="row up" style="--i:2"><div class="num">2</div><p class="txt">Ibu jari <b>di atas</b> frisbee</p></div>
+<div class="row up" style="--i:3"><div class="num">3</div><p class="txt">Siku rapat badan, <b>kibas pergelangan</b> macam lontar batu leper ke air</p></div>
+<div class="vid up" style="--i:4"><span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><p class="vt"><a target="_blank" rel="noopener" href="https://youtu.be/nHsSHJBEcRw">Tonton: Asas forehand (YouTube)</a></p></div>
+</div>
+</div>
+
+</section>
+
+<section id="pivot">
+<p class="eyebrow">Aras 2 · Bertiga</p>
+<h2>Pivot &amp; hantar</h2>
+<div class="split">
+<div class="fig pop" style="width:700px;height:500px">
+<svg aria-label="Rajah: pelontar A berpivot, pengawal C berdiri dekat, frisbee dihantar melepasi C kepada penerima B" width="700" height="500" viewBox="0 0 700 500"><rect x="0" y="0" width="700" height="500" rx="24" fill="#E8E2CC"/><circle cx="140" cy="340" r="70" fill="none" stroke="#C23B3B" stroke-width="5" stroke-dasharray="10 10"/><circle cx="140" cy="340" r="42" fill="#C23B3B"/><circle cx="250" cy="230" r="42" fill="#5B6B63"/><circle cx="580" cy="150" r="42" fill="#2D5FBF"/><path d="M180 320 Q330 360 540 170" fill="none" stroke="#F28C28" stroke-width="8" stroke-dasharray="18 12" stroke-linecap="round"/><path d="M522 160 L556 150 L546 186 Z" fill="#F28C28"/><ellipse cx="185" cy="318" rx="22" ry="8" fill="#F28C28" stroke="#C9661A" stroke-width="3"><animateMotion dur="2.5s" repeatCount="indefinite" path="M0 0 Q150 40 355 -150"/></ellipse></svg>
+<p class="lbl" style="left:60px;top:420px;width:200px;text-align:center">A Pelontar</p>
+<p class="lbl" style="left:160px;top:150px;width:200px;text-align:center">C Pengawal</p>
+<p class="lbl" style="left:480px;top:60px;width:200px;text-align:center">B Penerima</p>
+</div>
+<div class="side">
+<div class="row up" style="--i:1"><div class="num">A</div><p class="txt">Satu kaki <b>tetap</b>, kaki lain melangkah cari ruang hantar</p></div>
+<div class="row up" style="--i:2"><div class="num">C</div><p class="txt">Jarak satu lengan, <b>kira kuat</b> "1, 2, 3 … 10"</p></div>
+<div class="row up" style="--i:3"><div class="num">B</div><p class="txt">Bergerak ke ruang kosong, sedia tangkap</p></div>
+<p class="lead up" style="--i:4">Tukar peranan setiap 5 lontaran.<br><b>Ansur maju:</b> pengawal tangan ke bawah → tangan menghalang.</p>
+</div>
+</div>
+
+</section>
+
+<section id="soalan2" class="dark">
+<p class="eyebrow">Soalan pantas 2 · 10 saat!</p>
+<div class="timer"><div class="fill"></div></div>
+<p class="q up">Berapa lama pemain boleh memegang frisbee sebelum wajib menghantarnya?</p>
+<div class="opts">
+<div class="opt pop" style="--i:1"><p class="l">A</p><p class="o">5 saat</p></div>
+<div class="opt pop" style="--i:2"><p class="l">B</p><p class="o">10 saat</p></div>
+<div class="opt pop" style="--i:3"><p class="l">C</p><p class="o">15 saat</p></div>
+<div class="opt pop" style="--i:4"><p class="l">D</p><p class="o">Tiada had masa</p></div>
+</div>
+<p class="answer fragment">Jawapan: B · 10 saat, pengawal yang mengira</p>
+
+</section>
+
+<section id="peraturan" class="dark">
+<p class="eyebrow">Aras 3 · 9.05</p>
+<h2>5 peraturan Ultimate</h2>
+<div class="list" style="gap:18px">
+<div class="row up" style="--i:0"><div class="num">1</div><p class="txt"><b>Tak boleh lari</b> bila pegang frisbee: berhenti, pivot, hantar</p></div>
+<div class="row up" style="--i:1"><div class="num">2</div><p class="txt"><b>10 saat</b> sahaja untuk pegang; pengawal kira kuat</p></div>
+<div class="row up" style="--i:2"><div class="num">3</div><p class="txt"><b>Jatuh, keluar atau dipintas</b> = pasukan lawan dapat frisbee</p></div>
+<div class="row up" style="--i:3"><div class="num">4</div><p class="txt"><b>Mata</b> bila frisbee ditangkap dalam zon gol lawan</p></div>
+<div class="row up" style="--i:4"><div class="num">5</div><p class="txt"><b>Tiada sentuhan badan</b> dan main jujur (Spirit of the Game)</p></div>
+</div>
+<div class="vid up" style="--i:5"><span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><p class="vt"><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ultimate+frisbee+rules+explained+for+beginners">Tonton: Peraturan Ultimate untuk pemula (YouTube)</a></p></div>
+
+</section>
+
+<section id="hantar5">
+<p class="eyebrow">Aras 3 · 9.15 · Permainan kecil</p>
+<h2>Hantar 5!</h2>
+<p class="lead">Merah lwn Biru · Kuning lwn Hijau, setiap perlawanan di separuh dewan.</p>
+<div style="display:flex;gap:28px;align-items:center;margin-top:44px">
+<div class="num pop" style="--i:1;width:120px;height:120px;font-size:60px">1</div>
+<div class="num pop" style="--i:2;width:120px;height:120px;font-size:60px">2</div>
+<div class="num pop" style="--i:3;width:120px;height:120px;font-size:60px">3</div>
+<div class="num pop" style="--i:4;width:120px;height:120px;font-size:60px">4</div>
+<div class="num pop" style="--i:5;width:120px;height:120px;font-size:60px">5</div>
+<p class="pop" style="--i:7;font-family:'Oswald',sans-serif;font-size:72px;font-weight:700;color:#C9661A;margin-left:24px">= 1 MATA!</p>
+</div>
+<div class="cols">
+<div class="card g up" style="--i:8"><h3>Cara main</h3><p class="ct">5 hantaran berjaya berturut-turut dalam pasukan = 1 mata. Tiada zon gol lagi.</p></div>
+<div class="card up" style="--i:9"><h3>Peraturan</h3><p class="ct">Tak boleh lari bawa frisbee. Jatuh atau dipintas = lawan dapat frisbee.</p></div>
+<div class="card up" style="--i:10;border-top-color:#2D5FBF"><h3>Ansur maju</h3><p class="ct">Mula 3 lwn 3 tanpa pengawal aktif, kemudian pengawal boleh menghalang.</p></div>
+</div>
+
+</section>
+
+<section id="mini-ultimate">
+<p class="eyebrow">Aras 4 · 9.25 · Ada lawan</p>
+<h2>Ultimate mini</h2>
+<div class="split">
+<div class="fig pop" style="width:900px;height:520px">
+<svg aria-label="Rajah gelanggang: zon gol di kedua hujung, pemain merah menghantar frisbee hingga ditangkap dalam zon gol" width="900" height="520" viewBox="0 0 900 520"><rect x="0" y="0" width="900" height="520" rx="24" fill="#E8E2CC"/><rect x="0" y="0" width="150" height="520" rx="24" fill="#CFE3D6"/><rect x="750" y="0" width="150" height="520" rx="24" fill="#F6D9B8"/><line x1="150" y1="0" x2="150" y2="520" stroke="#1F7A4D" stroke-width="5" stroke-dasharray="14 10"/><line x1="750" y1="0" x2="750" y2="520" stroke="#C9661A" stroke-width="5" stroke-dasharray="14 10"/><circle cx="220" cy="260" r="30" fill="#C23B3B"/><circle cx="420" cy="140" r="30" fill="#C23B3B"/><circle cx="560" cy="340" r="30" fill="#C23B3B"/><circle cx="800" cy="230" r="30" fill="#C23B3B"/><circle cx="320" cy="200" r="30" fill="#2D5FBF"/><circle cx="480" cy="240" r="30" fill="#2D5FBF"/><circle cx="650" cy="290" r="30" fill="#2D5FBF"/><circle cx="700" cy="160" r="30" fill="#2D5FBF"/><ellipse cx="250" cy="250" rx="22" ry="8" fill="#F28C28" stroke="#C9661A" stroke-width="3"><animateMotion dur="5s" repeatCount="indefinite" path="M0 0 L170 -110 L310 90 L550 -20"/></ellipse></svg>
+<p class="lbl" style="left:0px;top:470px;width:150px;text-align:center">Zon gol</p>
+<p class="lbl" style="left:750px;top:470px;width:150px;text-align:center">Zon gol</p>
+</div>
+<div class="side">
+<div class="row up" style="--i:1"><div class="num">1</div><p class="txt"><b>5 lwn 5</b>, kon tanda zon gol</p></div>
+<div class="row up" style="--i:2"><div class="num">2</div><p class="txt">Tangkap dalam zon gol = <b>1 mata</b></p></div>
+<div class="row up" style="--i:3"><div class="num">3</div><p class="txt"><b>5 minit</b> satu permainan, kemudian tukar lawan</p></div>
+<div class="row up" style="--i:4"><div class="num">4</div><p class="txt">Pemain simpanan masuk setiap kali mata dijaringkan</p></div>
+</div>
+</div>
+
+</section>
+
+<section id="soalan3" class="dark">
+<p class="eyebrow">Soalan pantas 3 · 10 saat!</p>
+<div class="timer"><div class="fill"></div></div>
+<p class="q up">Frisbee jatuh ke lantai semasa dihantar. Apakah yang berlaku?</p>
+<div class="opts">
+<div class="opt pop" style="--i:1"><p class="l">A</p><p class="o">Hantar semula</p></div>
+<div class="opt pop" style="--i:2"><p class="l">B</p><p class="o">Pasukan lawan dapat frisbee</p></div>
+<div class="opt pop" style="--i:3"><p class="l">C</p><p class="o">Pasukan sendiri dapat 1 mata</p></div>
+<div class="opt pop" style="--i:4"><p class="l">D</p><p class="o">Pelontar keluar gelanggang</p></div>
+</div>
+<p class="answer fragment">Jawapan: B · Bertukar milikan (turnover)</p>
+
+</section>
+
+<section id="rumusan" class="dark">
+<p class="eyebrow">9.45 · Penutup sesi pagi</p>
+<h2>Hari ini kita dah kuasai…</h2>
+<div style="display:flex;gap:24px;margin-top:44px;flex-wrap:wrap">
+<p class="tag pop" style="--i:0;font-size:34px;padding:12px 32px">Pegang</p>
+<p class="tag pop" style="--i:1;font-size:34px;padding:12px 32px">Backhand</p>
+<p class="tag pop" style="--i:2;font-size:34px;padding:12px 32px">Tangkap</p>
+<p class="tag pop" style="--i:3;font-size:34px;padding:12px 32px">Pivot</p>
+<p class="tag pop" style="--i:4;font-size:34px;padding:12px 32px">Peraturan</p>
+<p class="tag pop" style="--i:5;font-size:34px;padding:12px 32px">Ultimate mini</p>
+</div>
+<div class="list" style="margin-top:56px">
+<div class="row up" style="--i:6"><div class="num">1</div><p class="txt">Regangan 5 minit + minum air</p></div>
+<div class="row up" style="--i:7"><div class="num">2</div><p class="txt">Ketua pasukan pulangkan frisbee dan kon</p></div>
+<div class="row up" style="--i:8"><div class="num">3</div><p class="txt">Rehat 10.00 · <span class="hi">Kumpul semula 10.30 untuk pertandingan!</span></p></div>
+</div>
+
+</section>
+
+</div>
+<div id="nav"><button id="pv" aria-label="Sebelum">◀</button><span id="cnt"></span><button id="nx" aria-label="Seterusnya">▶</button><button id="fs" aria-label="Skrin penuh">⛶</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')];let i=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')';}
+function frags(){return [...S[i].querySelectorAll('.fragment')];}
+function show(n){S[i].classList.remove('on');i=Math.max(0,Math.min(S.length-1,n));const s=S[i];s.querySelectorAll('.fragment').forEach(f=>f.classList.remove('visible'));s.classList.add('on');
+ s.querySelectorAll('svg').forEach(v=>{try{v.setCurrentTime&&v.setCurrentTime(0)}catch(e){}});
+ document.getElementById('cnt').textContent=(i+1)+' / '+S.length;document.getElementById('prog').style.width=((i+1)/S.length*100)+'%';
+ try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function next(){const f=frags().filter(x=>!x.classList.contains('visible'));if(f.length){f[0].classList.add('visible');return;}show(i+1);}
+function prev(){show(i-1);}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}if(e.key==='f')fsT();});
+document.getElementById('nx').onclick=e=>{e.stopPropagation();next();};document.getElementById('pv').onclick=e=>{e.stopPropagation();prev();};
+function fsT(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();}
+document.getElementById('fs').onclick=e=>{e.stopPropagation();fsT();};
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('a'))return;(e.clientX<innerWidth/3)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)dx<0?next():prev();tx=null;});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
