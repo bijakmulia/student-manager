@@ -101,7 +101,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
   <div class="card">
     <h1>Takraw <b>Tekong</b> FPV</h1>
     <div class="sub">Sepak takraw orang pertama — jejak bola, pilih titik sentuhan, rejam!</div>
-    <div class="row"><div class="lbl">Tahap kesukaran (lawan komputer &amp; kelajuan game online)</div>
+    <div class="row"><div class="lbl">Kecekapan komputer (kelajuan game sama untuk semua tahap)</div>
       <button class="seg" data-d="mudah">Mudah</button>
       <button class="seg on" data-d="sederhana">Sederhana</button>
       <button class="seg" data-d="pro">Pro</button>
@@ -186,11 +186,15 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
 {
 // ===== Pemalar =====
 const G=9.81, R=0.095, HALF_W=3.05, HALF_L=6.7, NET_H=1.52, POST_X=3.35, EYE=1.62, NEAR=0.06, PSPD=4.6;
+// Kelajuan game & bantuan kamera: GLOBAL (sama untuk semua tahap & online)
+const GAME={ts:.75,bullet:.32,dead:.17,rate:2.4};
+// Tahap kesukaran = kecekapan komputer sahaja
 const DIFF={
-  mudah:{ts:.6,bullet:.22,dead:.09,rate:4,aiSkill:.5,aiSpeed:4.2,aiKill:[9,12],aiErr:.24,aiServe:[9,11.5]},
-  sederhana:{ts:.75,bullet:.32,dead:.17,rate:2.4,aiSkill:.68,aiSpeed:5,aiKill:[12,16],aiErr:.14,aiServe:[11,14]},
-  pro:{ts:.9,bullet:.45,dead:9,rate:0,aiSkill:.82,aiSpeed:6,aiKill:[15,20],aiErr:.08,aiServe:[13,17]}
+  mudah:{aiSkill:.45,aiSpeed:4.2,aiKill:[11,14],aiErr:.26,aiServe:[10,12.5],aiPlace:.55},
+  sederhana:{aiSkill:.68,aiSpeed:5,aiKill:[13,17],aiErr:.14,aiServe:[11.5,14.5],aiPlace:.8},
+  pro:{aiSkill:.85,aiSpeed:6,aiKill:[15,20],aiErr:.06,aiServe:[13,17],aiPlace:1}
 };
+const mkDp=d=>Object.assign({},GAME,DIFF[d]||DIFF.sederhana);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
 const angDiff=(a,b)=>{let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 const $=id=>document.getElementById(id);
@@ -234,7 +238,7 @@ const S={mode:'ai',phase:'menu',diff:'sederhana',ring:false,auto:true,sens:1,kmo
   score:[0,0],sets:[0,0],set:1,setStarter:0,serveTeam:0,touches:[0,0],lastTeam:-1,lastShot:'',aiPlan:null,toss:-1,servePhase:false,netHit:false,
   ctrl:[0,0],kickCD:0,legT:0,jumpT:0,snap:0,track:0,tsc:1,timer:0,matchOver:false,setEnded:false,noLock:false,stats:[newStats(),newStats()],t:0};
 const look={yaw:0,pitch:-.05};
-let Dp=DIFF.sederhana;
+let Dp=mkDp('sederhana');
 const me=()=>TM[0][S.ctrl[0]];
 const human=t=>t===0||S.mode==='host';
 const auth=()=>S.mode!=='guest';
@@ -275,7 +279,7 @@ function setV(v,spin){ball.vx=v.vx;ball.vy=v.vy;ball.vz=v.vz;ball.s1=spin!=null?
 function setVel(Sp,th,yaw){ball.vx=Sp*Math.cos(th)*Math.sin(yaw);ball.vz=Sp*Math.cos(th)*Math.cos(yaw);ball.vy=Sp*Math.sin(th);ball.s1=-Sp*1.6;ball.s2=rnd(-6,6);}
 
 // ===== Aliran perlawanan (host / lawan komputer) =====
-function startMatch(){if(S.mode!=='ai')Dp=DIFF[S.diff];else Dp=DIFF[S.diff];
+function startMatch(){Dp=mkDp(S.diff);
   S.score=[0,0];S.sets=[0,0];S.set=1;S.setStarter=0;S.matchOver=false;S.setEnded=false;S.stats=[newStats(),newStats()];
   $('menu').style.display='none';$('overOv').style.display='none';$('lobby').style.display='none';setupPoint();}
 function setupPoint(){
@@ -302,7 +306,7 @@ function nextPoint(){
   if(S.setEnded){S.setEnded=false;S.set++;S.score=[0,0];S.setStarter=1-S.setStarter;}
   setupPoint();}
 function showOver(){const w=S.sets[0]>S.sets[1],st=S.stats[0];$('overT').textContent=w?'MENANG! 🏆':'KALAH';$('overT').style.color=w?'#ffd23f':'#5aa9ff';
-  $('overS').textContent='Set '+S.sets[0]+' – '+S.sets[1]+(S.mode==='ai'?' · Tahap '+S.diff:' · Online');
+  $('overS').textContent='Set '+S.sets[0]+' – '+S.sets[1]+(S.mode==='ai'?' · Komputer '+S.diff:' · Online');
   $('stP').textContent=st.p;$('stA').textContent=st.a;$('stK').textContent=st.k;$('stH').textContent=st.h;
   $('again').textContent=S.mode==='guest'?'TUNGGU KAWAN…':'MAIN LAGI';$('again').disabled=S.mode==='guest';
   $('overOv').style.display='flex';try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}}
@@ -324,7 +328,7 @@ function planAIDefense(){const I=intercept(.8);if(!I||I.z<.2)return;
   const sp=Math.hypot(ball.vx,ball.vy,ball.vz),edge=Math.abs(I.x)>HALF_W-.45||I.z>HALF_L-.45,reach=bt<=I.t;
   const p=Dp.aiSkill-Math.max(0,sp-11)*.035-(edge?.15:0)+(bt<I.t*.5?.1:0)-(reach?0:2);
   opp[best].tx=I.x;opp[best].tz=Math.min(HALF_L+1.5,I.z+.4);S.aiPlan={pi:best,t:I.t,miss:Math.random()>=p};}
-function aiDriveToMe(range,err,isKill){const b=ball;let tx=rnd(-2.6,2.6),tz=-rnd(1.6,6.2),Sp=rnd(range[0],range[1]),nf=false;
+function aiDriveToMe(range,err,isKill){const b=ball,pl=Dp.aiPlace;let tx=rnd(-2.7,2.7)*pl,tz=-lerp(3.5,rnd(1.4,6.3),pl),Sp=rnd(range[0],range[1]),nf=false;
   if(isKill&&Math.random()<.18){Sp=rnd(7,9);tz=-rnd(.8,2.2);}
   if(Math.random()<err){const r=Math.random();if(r<.4)nf=true;else if(r<.7)tx=(Math.random()<.5?-1:1)*rnd(3.3,4.1);else tz=-rnd(7,8);}
   const yaw=Math.atan2(tx-b.x,tz-b.z),cz=Math.max(.25,Math.abs(Math.cos(yaw))),Dl=Math.hypot(tx-b.x,tz-b.z),Dn=Math.abs(b.z)/cz;
@@ -436,7 +440,7 @@ $('resume').onclick=()=>togglePause();
 function goMenu(){leaveOnline();S.mode='ai';S.paused=false;S.phase='menu';$('pauseOv').style.display='none';$('overOv').style.display='none';$('lobby').style.display='none';$('menu').style.display='flex';ball.held=TM[0][1];ball.live=false;}
 $('toMenu').onclick=goMenu;$('toMenu2').onclick=goMenu;
 $('again').onclick=()=>{ensureAudio();if(S.mode==='guest')return;startMatch();};
-document.querySelectorAll('.seg[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg[data-d]').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.diff=b.dataset.d;$('optRing').checked=S.diff==='mudah';});
+document.querySelectorAll('.seg[data-d]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg[data-d]').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.diff=b.dataset.d;});
 document.querySelectorAll('.km').forEach(b=>b.onclick=()=>{document.querySelectorAll('.km').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.kmode=b.dataset.k;applyKMode();});
 function applyKMode(){document.body.classList.toggle('rel',S.kmode==='release');}applyKMode();
 function readOpts(){S.ring=$('optRing').checked;S.auto=$('optAuto').checked;S.sens=+$('optSens').value;}
@@ -483,7 +487,7 @@ async function joinRoom(code){ensureAudio();readOpts();code=(code||'').toUpperCa
 function onDisc(){if(S.mode==='ai'&&$('lobby').style.display==='none')return;const wasPlaying=S.phase!=='menu';goMenu();if(wasPlaying)msgL('Kawan terputus','#ff4d4d',2500);}
 function onData(d){if(!d||typeof d!=='object')return;
   if(S.mode==='host'){if(d.t==='in'){gIn={mx:+d.mx||0,mz:+d.mz||0,mag:clamp(+d.mag||0,0,1),yaw:+d.yaw||0};S.gAuto=!!d.auto;}else if(d.t==='act')handleAct(1,d);return;}
-  if(d.t==='start'){S.mode='guest';Dp=DIFF[d.diff]||DIFF.sederhana;S.stats=[newStats(),newStats()];S.phase='serveReady';$('lobby').style.display='none';$('menu').style.display='none';goFull(true);}
+  if(d.t==='start'){S.mode='guest';Dp=mkDp(d.diff);S.stats=[newStats(),newStats()];S.phase='serveReady';$('lobby').style.display='none';$('menu').style.display='none';goFull(true);}
   else if(d.t==='s'&&S.mode==='guest')applySnap(d);}
 $('host').onclick=hostRoom;$('join').onclick=()=>joinRoom($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value);});
