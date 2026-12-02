@@ -132,6 +132,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
     </div>
 
     <button class="go alt" id="fsMenu">⛶ SKRIN PENUH</button>
+    <button class="go alt" id="backApp" style="display:none">↩ KEMBALI KE EDURANK</button>
     <div class="sub" id="fsNote" style="display:none;margin-top:8px"></div>
     <details>
       <summary>Cara main</summary>
@@ -174,6 +175,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
     <div class="sub" id="pauseNote"></div>
     <button class="go" id="resume">SAMBUNG</button>
     <button class="go alt" id="toMenu">KELUAR KE MENU</button>
+    <button class="go alt" id="backApp2" style="display:none">↩ KEMBALI KE EDURANK</button>
   </div>
 </div>
 
@@ -737,6 +739,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     else if(S.phase!=='menu'&&S.phase!=='over'&&(!S.paused||S.mode==='host'))update(dt);}catch(e){console.error(e);}
   try{render();}catch(e){console.error(e);}
   requestAnimationFrame(loop);}
+{let emb=false;try{emb=window.parent&&window.parent!==window;}catch(e){emb=true;}
+  if(emb){const back=()=>{leaveOnline();try{window.parent.postMessage({takraw:'close'},'*');}catch(e){}};['backApp','backApp2'].forEach(id=>{const b=$(id);if(b&&b.style){b.style.display='block';b.onclick=back;}});}}
 ball.held=TM[0][1];
 placeJoy();
 requestAnimationFrame(loop);

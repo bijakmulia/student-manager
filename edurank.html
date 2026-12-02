@@ -9974,9 +9974,11 @@ function tkJoin(code, T){
    Tiga permainan, semuanya tanpa aset untuk dimuat naik: Kad Koleksi
    (dilukis oleh app), Larian Ilmu (3D) dan Sekolah Berhantu (3D).     */
 function viewGame(){
-  const g = ['cards','run','escape','stor','klinik','taikun'].indexOf(arenaUi().game) >= 0 ? arenaUi().game : 'cards';
+  const g = ['cards','run','escape','stor','klinik','taikun','takraw'].indexOf(arenaUi().game) >= 0 ? arenaUi().game : 'cards';
   const tab = (k, ic, t) => '<button class="btn clip-s flex-1 !py-2 text-[12px] '+(g===k?'btn-o':'')+'" data-act="game-mode" data-id="'+k+'"><i class="fa-solid '+ic+'"></i> '+t+'</button>';
-  const tabs = '<div class="grid grid-cols-3 gap-2 mt-3">' + tab('cards','fa-layer-group','KAD') + tab('run','fa-person-running','LARIAN') + tab('escape','fa-ghost','SERAM') + tab('stor','fa-store','STOR') + tab('klinik','fa-stethoscope','KLINIK') + tab('taikun','fa-city','TAIKUN') + '</div>';
+  const tabs = '<div class="grid grid-cols-3 gap-2 mt-3">' + tab('cards','fa-layer-group','KAD') + tab('run','fa-person-running','LARIAN') + tab('escape','fa-ghost','SERAM') + tab('stor','fa-store','STOR') + tab('klinik','fa-stethoscope','KLINIK') + tab('taikun','fa-city','TAIKUN') + '</div>' +
+    '<button class="btn clip-s w-full mt-2 !py-2 text-[12px] '+(g==='takraw'?'btn-o':'')+'" data-act="game-mode" data-id="takraw"><i class="fa-solid fa-volleyball"></i> TAKRAW FPV</button>';
+  if (g === 'takraw') return tabs + viewTakraw();                 // tidak perlukan kelas/kumpulan
   if (!ctxOk()) return tabs + emptyState('fa-gamepad','Konteks Belum Dipilih','Pilih Kelas dan Subjek di bahagian atas. Soalan diambil dari bank soalan subjek itu dan markah game direkod sebagai TP.');
   if (!classTeams().length) return tabs + teamPanelHtml();          // semua game berkumpulan: cipta kumpulan dahulu
   const share = MURID ? '' : '<button class="btn clip-s w-full mt-2 !py-2 text-[12px]" data-act="murid-share"><i class="fa-solid fa-mobile-screen-button text-cyan"></i> Kongsi Game kepada Murid' + (S.murid && S.murid.on ? ' <span class="text-[#4ADE80]">· aktif</span>' : '') + '</button>';
@@ -9984,6 +9986,33 @@ function viewGame(){
     (g === 'run' ? viewRun() : g === 'escape' ? viewEscape() : g === 'stor' ? viewStor() : g === 'klinik' ? viewKlinik() : g === 'taikun' ? viewTaikun() : viewCards()) +
     '<button class="btn clip-s w-full mt-3 text-[12px]" data-act="qbank"><i class="fa-solid fa-brain text-cyan"></i> Bank Soalan ' +
       (S.ui.activeSubjectId ? '· ' + esc(subjName(S.ui.activeSubjectId)) + ' (' + qBank(S.ui.activeSubjectId).length + ')' : '') + '</button>';
+}
+
+/* ============ GAME 7: TAKRAW FPV ============
+   Game sepak takraw orang pertama (lawan komputer / online lawan kawan).
+   Dimuat dalam iframe dari folder takraw/ (GitHub Pages); butang
+   "KEMBALI KE EDURANK" dalam game menutup tetingkap ini.              */
+const TAKRAW_URL = 'https://bijakmulia.github.io/student-manager/takraw/';
+function viewTakraw(){
+  return '<div class="panel clip p-4 mt-3 text-center" style="background:linear-gradient(180deg,rgba(34,135,106,.35),rgba(230,57,70,.12) 60%,transparent),var(--panel,#141C26)">' +
+    '<div style="font-size:42px;line-height:1">🏐</div>' +
+    '<div class="font-bold tracking-[.2em] text-[20px] mt-2" style="color:#FFD23F;text-shadow:0 0 12px rgba(255,210,63,.5)">TAKRAW FPV</div>' +
+    '<div class="text-[12px] text-muted mt-2 leading-relaxed">Sepak takraw <b style="color:#FFD23F">orang pertama</b>. Jejak bola dengan kamera, pilih titik sentuhan pada bola, ' +
+    'dan buat keputusan saat akhir: <b>PASS</b>, <b>SET</b> atau <b>SPIKE</b>. Lawan komputer (3 tahap) atau <b class="text-cyan">lawan kawan secara online</b> guna kod bilik.</div>' +
+    '<div class="text-[11px] text-muted mt-2">Terbaik dalam mod landskap. Markah game ini tidak direkod ke PBD.</div></div>' +
+    '<button class="btn btn-o clip-s w-full mt-3 !py-3 text-[16px]" data-act="takraw-play"><i class="fa-solid fa-play"></i> MAIN TAKRAW</button>';
+}
+function takrawOpen(){
+  if (document.getElementById('takrawOv')) return;
+  const ov = document.createElement('div'); ov.id = 'takrawOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1220';
+  ov.innerHTML = '<iframe src="' + TAKRAW_URL + '" title="Takraw FPV" allow="fullscreen; autoplay; vibrate" allowfullscreen style="border:0;width:100%;height:100%;display:block"></iframe>' +
+    '<button type="button" data-x="1" title="Kembali ke EduRank" style="position:absolute;left:6px;top:46%;z-index:2;border:0;border-radius:10px;padding:4px 10px;background:rgba(8,12,24,.55);color:#fff;font:700 11px system-ui">✕ Tutup</button>';
+  const close = () => { window.removeEventListener('message', onMsg); ov.remove(); unlockBody(); orientBack(); };
+  const onMsg = e => { if (e && e.data && e.data.takraw === 'close') close(); };
+  window.addEventListener('message', onMsg);
+  ov.querySelector('[data-x]').addEventListener('click', close);
+  document.body.appendChild(ov); lockBody(); orientFree();
 }
 
 /* ============ GAME 6: KLINIK REMAJA ============
@@ -18682,6 +18711,7 @@ const ACTS = {
   'chap-del': d => chapDel(d.id),
   'rpm': rpmModal,
   'game-mode': d => { arenaUi().game = d.id; save(); renderTab(); },
+  'takraw-play': () => takrawOpen(),
   'sim-progress': () => simProgress(),
   'lobby': d => gameLobby(d.id),
   'km-join': () => komboJoinAsk(),
