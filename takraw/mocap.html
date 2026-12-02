@@ -41,24 +41,52 @@ select{min-height:44px;border-radius:10px;background:#1a2440;color:#fff;border:2
 .ok{color:#39ff88}.warn{color:#ff9f43}
 .cr{font-size:11px;opacity:.5;text-align:center;margin-top:14px}
 a{color:#ffd23f}
+.ed{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+#ov{touch-action:none}
+button.pri{background:#ffd23f;color:#1a1200}
 </style>
 </head>
 <body>
 <div class="grid">
   <div style="grid-column:1/-1">
     <h1>Mocap <b>Studio</b></h1>
-    <div class="sub">Tukar video biasa jadi animasi pemain dalam Takraw FPV. Seluruh badan mesti nampak, seorang sahaja dalam video.</div>
+    <div class="sub">Tukar video jadi animasi pemain Takraw FPV — guna AI, atau susun titik sendi sendiri frame demi frame.</div>
   </div>
 
   <div class="card">
     <div class="stage" id="stage"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
     <div class="row">
       <label class="btn pri" for="file">📹 PILIH VIDEO</label><input type="file" id="file" accept="video/*">
-      <button id="run" disabled>⚙ PROSES</button>
-      <select id="model" title="Model AI"><option value="full">Model: Penuh</option><option value="lite">Model: Laju</option><option value="heavy">Model: Tepat</option></select>
+      <button id="run" disabled>⚙ PROSES AI</button>
+      <button id="manual" disabled>✋ MANUAL</button>
+      <select id="model" title="Model AI"><option value="full">AI: Penuh</option><option value="lite">AI: Laju</option><option value="heavy">AI: Tepat</option></select>
     </div>
     <div class="row"><div class="bar"><i id="prog"></i></div><span class="st" id="pct">0%</span></div>
-    <div class="st" id="status">Pilih video roll spike (atau gerakan lain) dari galeri.</div>
+    <div class="st" id="status">Pilih video dari galeri. Lepas tu PROSES AI, atau MANUAL untuk susun titik sendiri.</div>
+
+    <div class="ed" id="ed">
+      <div class="row">
+        <button id="edit" disabled>✏ EDIT TITIK: OFF</button>
+        <span class="st" id="selName">Pilih titik: tekan &amp; seret pada video</span>
+      </div>
+      <div class="row">
+        <button id="kPrev" disabled title="Keyframe sebelum">⏮</button>
+        <button id="fPrev" disabled title="Frame sebelum">◀</button>
+        <button id="fNext" disabled title="Frame seterusnya">▶</button>
+        <button id="kNext" disabled title="Keyframe seterusnya">⏭</button>
+        <span class="st" id="kInfo">Keyframe: 0</span>
+      </div>
+      <div class="row">
+        <span class="st" style="min-width:84px">Depan/Blkg</span>
+        <input type="range" id="depth" min="-0.6" max="0.6" step="0.02" value="0" disabled>
+        <span class="st" id="depthV">0</span>
+      </div>
+      <div class="row">
+        <button id="copyPrev" disabled>⧉ SALIN POSE SEBELUM</button>
+        <button id="rstF" disabled>↺ RESET FRAME</button>
+        <button id="rstAll" disabled>🗑 RESET SEMUA EDIT</button>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -74,15 +102,13 @@ a{color:#ffd23f}
       <button id="setC" disabled>⚽ SENTUH BOLA</button>
       <button id="setB" disabled>TAMAT ⟧</button>
     </div>
-    <div class="mk"><span>Mula: <b id="vA">-</b></span><span>Sentuh: <b id="vC">-</b></span><span>Tamat: <b id="vB">-</b></span><span>Kaki sepak: <b id="vK">-</b></span><span>Frame dikesan: <b id="vD">-</b></span></div>
+    <div class="mk"><span>Mula: <b id="vA">-</b></span><span>Sentuh: <b id="vC">-</b></span><span>Tamat: <b id="vB">-</b></span><span>Kaki sepak: <b id="vK">-</b></span><span>Sumber: <b id="vD">-</b></span></div>
     <div class="row">
       <label class="btn" style="font-weight:700"><input type="checkbox" id="mir" style="display:inline;width:18px;height:18px"> Jaring di KIRI video</label>
       <select id="smooth"><option value="0">Licin: Tiada</option><option value="1">Licin: Sikit</option><option value="2" selected>Licin: Sederhana</option><option value="4">Licin: Banyak</option></select>
       <select id="kick"><option value="auto">Kaki: Auto</option><option value="R">Kaki kanan</option><option value="L">Kaki kiri</option></select>
     </div>
-    <div class="row">
-      <button class="grn" id="save" disabled>💾 SIMPAN KE GAME (Roll Spike)</button>
-    </div>
+    <div class="row"><button class="grn" id="save" disabled>💾 SIMPAN KE GAME (Roll Spike)</button></div>
     <div class="row">
       <button id="exp" disabled>⬇ Eksport JSON</button>
       <label class="btn" for="imp">⬆ Import JSON</label><input type="file" id="imp" accept=".json,application/json">
@@ -92,14 +118,14 @@ a{color:#ffd23f}
   </div>
 
   <div class="card" style="grid-column:1/-1">
-    <b>Tips rakaman</b>
+    <b>Cara susun titik sendiri</b>
     <ol class="help">
-      <li>Kamera statik (tripod / letak atas sesuatu), dari sisi depan pemain — macam video bola gantung tu.</li>
-      <li>Seluruh badan nampak dari mula hingga mendarat. Seorang sahaja dalam frame.</li>
-      <li>Cahaya terang, baju berbeza warna dengan latar.</li>
-      <li>Lepas proses, gerakkan slider dan tekan <b>⚽ SENTUH BOLA</b> pada frame kaki kena bola. Potong dengan <b>MULA</b> &amp; <b>TAMAT</b>.</li>
-      <li>Tandakan <b>Jaring di KIRI video</b> kalau bola/jaring di sebelah kiri dalam video.</li>
-      <li>Tekan <b>SIMPAN KE GAME</b>, kemudian buka game — setiap SPIKE guna gerakan ini. <a href="./">Buka Takraw FPV →</a></li>
+      <li>Pilih video, kemudian <b>⚙ PROSES AI</b> (AI letak titik dulu) atau <b>✋ MANUAL</b> (mula dari pemain berdiri).</li>
+      <li>Tekan <b>✏ EDIT TITIK</b>. Pergi ke frame (slider / ◀ ▶), tekan titik sendi dan <b>seret ke tempat betul atas video</b>. Titik kuning = sedang dipilih.</li>
+      <li>Frame yang diedit jadi <b style="color:#5aa9ff">keyframe</b> (garis biru pada timeline). Frame di antara keyframe diisi sendiri dengan lancar.</li>
+      <li>Untuk manual: buat keyframe setiap 3–6 frame, lebih rapat bila gerakan laju (masa berpusing). <b>⧉ SALIN POSE SEBELUM</b> jimat masa.</li>
+      <li>Slider <b>Depan/Blkg</b> tolak titik dipilih ke arah kamera atau menjauh (contoh kaki yang menyeberang badan).</li>
+      <li>Tanda <b>⚽ SENTUH BOLA</b> pada frame kaki kena bola, potong dengan <b>MULA</b> &amp; <b>TAMAT</b>, kemudian <b>SIMPAN KE GAME</b>. <a href="./">Buka Takraw FPV →</a></li>
     </ol>
   </div>
 </div>
@@ -112,15 +138,20 @@ const MODELS={lite:'https://storage.googleapis.com/mediapipe-models/pose_landmar
   full:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
   heavy:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task'};
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32],[0,11],[0,12]];
+// titik yang boleh diseret + titik kecil yang ikut sekali
+const HANDLES=[0,11,12,13,14,15,16,23,24,25,26,27,28,31,32];
+const LINK={0:[1,2,3,4,5,6,7,8,9,10],15:[17,19,21],16:[18,20,22],27:[29],28:[30]};
+const NAMES={0:'Kepala',11:'Bahu kiri',12:'Bahu kanan',13:'Siku kiri',14:'Siku kanan',15:'Tangan kiri',16:'Tangan kanan',23:'Pinggul kiri',24:'Pinggul kanan',25:'Lutut kiri',26:'Lutut kanan',27:'Buku lali kiri',28:'Buku lali kanan',31:'Hujung kaki kiri',32:'Hujung kaki kanan'};
 const FPS=30,KEY='takrawMocap';
 const vid=$('vid'),ov=$('ov'),oc=ov.getContext('2d'),v3=$('view3d'),c3=v3.getContext('2d');
-let raw=[],P=null,cur=0,A=0,B=0,Cn=0,kick='R',playing=false,landmarker=null,modelName='';
+let raw=[],base=[],KF=new Map(),manual=false,P=null,cur=0,A=0,B=0,Cn=0,kick='R',playing=false,landmarker=null,modelName='',mppW=.003,editOn=false,sel=-1;
 const status=t=>{$('status').textContent=t;};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const VW=()=>vid.videoWidth||1080,VH=()=>vid.videoHeight||1920;
 
 // ---------- Video ----------
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);raw=[];P=null;
-  status('Memuat video…');vid.onloadedmetadata=()=>{fitStage();status('Video sedia: '+vid.duration.toFixed(1)+' s. Tekan PROSES.');$('run').disabled=false;drawOverlay();};};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);raw=[];base=[];KF=new Map();P=null;
+  status('Memuat video…');vid.onloadedmetadata=()=>{fitStage();status('Video sedia: '+vid.duration.toFixed(1)+' s. Tekan PROSES AI atau MANUAL.');$('run').disabled=false;$('manual').disabled=false;drawOverlay();};};
 function fitStage(){const st=$('stage');if(vid.videoWidth)st.style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight;}
 const seek=t=>new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;vid.removeEventListener('seeked',fin);res();}};vid.addEventListener('seeked',fin);vid.currentTime=t;setTimeout(fin,1500);});
 
@@ -136,90 +167,142 @@ $('run').onclick=async()=>{$('run').disabled=true;
   try{const lm=await getLandmarker();const N=Math.max(1,Math.floor(vid.duration*FPS));raw=new Array(N);
     for(let i=0;i<N;i++){await seek(Math.min(vid.duration-.001,i/FPS+.001));
       let r=null;try{r=lm.detectForVideo(vid,i*34+1);}catch(e){}
-      if(r&&r.landmarks&&r.landmarks[0]&&r.worldLandmarks&&r.worldLandmarks[0])
-        raw[i]={n:r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]),w:r.worldLandmarks[0].map(p=>[p.x,p.y,p.z])};else raw[i]=null;
-      cur=i;drawOverlay();const pc=Math.round((i+1)/N*100);$('prog').style.width=pc+'%';$('pct').textContent=pc+'%';
+      raw[i]=r&&r.landmarks&&r.landmarks[0]&&r.worldLandmarks&&r.worldLandmarks[0]?{n:r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]),w:r.worldLandmarks[0].map(p=>[p.x,p.y,p.z])}:null;
+      cur=i;base=[];drawOverlay(raw[i]&&raw[i].n);const pc=Math.round((i+1)/N*100);$('prog').style.width=pc+'%';$('pct').textContent=pc+'%';
       if(i%3===0)status('Mengesan pose… frame '+(i+1)+' / '+N);}
-    const got=raw.filter(Boolean).length;$('vD').textContent=got+' / '+raw.length;
-    if(got<10){status('Pose tak dikesan cukup. Cuba video lain (seluruh badan nampak, cahaya terang).');$('run').disabled=false;return;}
-    A=raw.findIndex(Boolean);B=raw.length-1-[...raw].reverse().findIndex(Boolean);build(true);
-    status('Siap! Semak rangka, tanda SENTUH BOLA, kemudian SIMPAN KE GAME.');
-  }catch(e){console.error(e);status('Gagal muat AI pose: '+(e&&e.message||e)+'. Pastikan ada internet dan buka di Chrome/Safari.');}
+    const got=raw.filter(Boolean).length;
+    if(got<3){status('AI tak jumpa pose. Guna ✋ MANUAL dan susun titik sendiri.');$('run').disabled=false;return;}
+    manual=false;$('vD').textContent='AI '+got+'/'+raw.length;prepBase();A=raw.findIndex(Boolean);B=raw.length-1-[...raw].reverse().findIndex(Boolean);build(true);
+    status('Siap! Semak rangka. Titik salah? Tekan ✏ EDIT TITIK dan seret.');
+  }catch(e){console.error(e);status('Gagal muat AI pose: '+(e&&e.message||e)+'. Guna ✋ MANUAL, atau buka di Chrome/Safari dengan internet.');}
   $('run').disabled=false;};
 
-// ---------- Tukar ke koordinat game ----------
-// Paksi gerakan: x = ke arah jaring, y = atas, z = ke arah kamera. Skala: pinggul→buku lali = 0.92 m (pemain game).
+// ---------- Pose asas ----------
+// Pemain berdiri menghadap kamera (titik 'kiri' pemain berada di kanan imej)
+const STAND={0:[0,-.62],11:[.075,-.5],12:[-.075,-.5],13:[.1,-.33],14:[-.1,-.33],15:[.11,-.18],16:[-.11,-.18],23:[.045,0],24:[-.045,0],25:[.05,.2],26:[-.05,.2],27:[.05,.4],28:[-.05,.4],29:[.045,.42],30:[-.045,.42],31:[.07,.43],32:[-.07,.43]};
+function standPose(){const asp=VW()/VH(),n=[],w=[],k=1.75/1.05;
+  for(let j=0;j<33;j++){let p=STAND[j];if(!p){p=j<=10?[STAND[0][0]+(j%2?.01:-.01)*(j>0),STAND[0][1]+(j>8?.02:0)]:(j%2?STAND[15]:STAND[16]);}
+    n.push([.5+p[0]/asp,.5+p[1],1]);w.push([p[0]*k,p[1]*k,0]);}
+  return{n,w};}
+$('manual').onclick=()=>{const N=Math.max(2,Math.floor(vid.duration*FPS));raw=new Array(N).fill(null);manual=true;KF=new Map();
+  base=Array.from({length:N},standPose);computeMpp();A=0;B=N-1;Cn=Math.round(N*.4);$('vD').textContent='Manual';build(false);setEdit(true);
+  status('Mod manual: pergi ke frame awal, seret titik ikut badan dalam video. Buat keyframe setiap 3–6 frame.');};
+function prepBase(){const N=raw.length;base=raw.map((x,i)=>{if(x)return x;let a=i-1,b=i+1;while(a>=0&&!raw[a])a--;while(b<N&&!raw[b])b++;
+    const ra=a>=0?raw[a]:null,rb=b<N?raw[b]:null;if(!ra&&!rb)return standPose();if(!ra||!rb)return ra||rb;
+    const t=(i-a)/(b-a),L=(P,Q)=>P.map((p,j)=>p.map((v,k)=>v+(Q[j][k]-v)*t));return{n:L(ra.n,rb.n),w:L(ra.w,rb.w)};});
+  computeMpp();}
 const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;},pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(s.length*p))]:0;};
 const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-function build(autoMarks){
-  const N=raw.length,vw=vid.videoWidth||1,vh=vid.videoHeight||1,sg=$('mir').checked?-1:1;
-  // isi frame hilang (interpolasi)
-  const F=raw.map((x,i)=>{if(x)return x;let a=i-1,b=i+1;while(a>=0&&!raw[a])a--;while(b<N&&!raw[b])b++;
-    const ra=a>=0?raw[a]:null,rb=b<N?raw[b]:null;if(!ra&&!rb)return null;if(!ra||!rb)return ra||rb;
-    const t=(i-a)/(b-a),L=(P,Q)=>P.map((p,j)=>p.map((v,k)=>v+(Q[j][k]-v)*t));return{n:L(ra.n,rb.n),w:L(ra.w,rb.w)};});
-  const legW=[],legP=[];
-  for(const f of F){if(!f)continue;const w=f.w,n=f.n.map(p=>[p[0]*vw,p[1]*vh,0]);
-    legW.push((d3(w[23],w[25])+d3(w[25],w[27])+d3(w[24],w[26])+d3(w[26],w[28]))/2);
-    legP.push((d3(n[23],n[25])+d3(n[25],n[27])+d3(n[24],n[26])+d3(n[26],n[28]))/2);}
-  const Lw=med(legW)||.85,mpp=Lw/(pct(legP,.8)||1),g=.92/Lw;
-  const h0=F.find(Boolean),hx0=(h0.n[23][0]+h0.n[24][0])/2*vw,hy0=(h0.n[23][1]+h0.n[24][1])/2*vh;
-  let Q=F.map(f=>{if(!f)return null;const hx=(f.n[23][0]+f.n[24][0])/2*vw,hy=(f.n[23][1]+f.n[24][1])/2*vh,rx=sg*(hx-hx0)*mpp*g,ry=-(hy-hy0)*mpp*g;
+const legLen=(q,px)=>{const s=px?(p=>[p[0]*VW(),p[1]*VH(),0]):(p=>p),a=q.map(s);return(d3(a[23],a[25])+d3(a[25],a[27])+d3(a[24],a[26])+d3(a[26],a[28]))/2;};
+let LwG=.85;
+function computeMpp(){const lw=base.map(f=>legLen(f.w,false)),lp=base.map(f=>legLen(f.n,true));LwG=med(lw)||.85;mppW=LwG/(pct(lp,.8)||1);}
+
+// ---------- Keyframe (delta atas pose asas) ----------
+const zeroD=()=>Array.from({length:33},()=>[0,0,0]);
+const keys=()=>[...KF.keys()].sort((a,b)=>a-b);
+function getD(i){const K=keys();if(!K.length)return zeroD();if(KF.has(i))return KF.get(i);
+  let a=null,b=null;for(const k of K){if(k<i)a=k;else if(k>i&&b===null)b=k;}
+  if(a!==null&&b!==null){const t=(i-a)/(b-a),DA=KF.get(a),DB=KF.get(b);return DA.map((p,j)=>p.map((v,c)=>v+(DB[j][c]-v)*t));}
+  const k=a!==null?a:b,f=manual?1:clamp(1-Math.abs(i-k)/10,0,1);return KF.get(k).map(p=>p.map(v=>v*f));}
+function eff(i){const b=base[i];if(!b)return null;const D=getD(i),dh=[(D[23][0]+D[24][0])/2,(D[23][1]+D[24][1])/2,(D[23][2]+D[24][2])/2];
+  return{n:b.n.map((p,j)=>[p[0]+D[j][0],p[1]+D[j][1],p[2]]),
+         w:b.w.map((p,j)=>[p[0]+(D[j][0]-dh[0])*VW()*mppW,p[1]+(D[j][1]-dh[1])*VH()*mppW,p[2]+D[j][2]-dh[2]])};}
+function ensureKey(i){if(!KF.has(i))KF.set(i,getD(i).map(p=>p.slice()));return KF.get(i);}
+
+// ---------- Tukar ke koordinat game ----------
+// x = ke arah jaring, y = atas, z = ke arah kamera. Skala: pinggul→buku lali = 0.92 m.
+function build(autoMarks){if(!base.length)return;const N=base.length,sg=$('mir').checked?-1:1,F=base.map((_,i)=>eff(i));
+  const g=.92/LwG,f0=F[A]||F[0],hx0=(f0.n[23][0]+f0.n[24][0])/2*VW(),hy0=(f0.n[23][1]+f0.n[24][1])/2*VH();
+  let Q=F.map(f=>{const hx=(f.n[23][0]+f.n[24][0])/2*VW(),hy=(f.n[23][1]+f.n[24][1])/2*VH(),rx=sg*(hx-hx0)*mppW*g,ry=-(hy-hy0)*mppW*g;
     return f.w.map(p=>[rx+sg*p[0]*g,ry-p[1]*g,-p[2]*g]);});
-  // licinkan
-  const k=+$('smooth').value;if(k>0){const S=Q.map(f=>f&&f.map(p=>p.slice()));
-    for(let i=0;i<N;i++){if(!Q[i])continue;for(let j=0;j<33;j++)for(let c=0;c<3;c++){let s=0,n=0;for(let d=-k;d<=k;d++){const q=Q[i+d];if(q){s+=q[j][c];n++;}}S[i][j][c]=s/n;}}Q=S;}
-  // lantai: kaki terendah di awal = 0
-  const feet=[27,28,29,30,31,32],first=Q.slice(A,A+Math.max(3,Math.round((B-A)*.12))).filter(Boolean);
-  const gy=Math.min(...first.map(f=>Math.min(...feet.map(j=>f[j][1]))));for(const f of Q)if(f)for(const p of f)p[1]-=gy-.03;
+  const k=+$('smooth').value;if(k>0){const S=Q.map(f=>f.map(p=>p.slice()));
+    for(let i=0;i<N;i++)for(let j=0;j<33;j++)for(let c=0;c<3;c++){let s=0,n=0;for(let d=-k;d<=k;d++){const q=Q[i+d];if(q){s+=q[j][c];n++;}}S[i][j][c]=s/n;}Q=S;}
+  const feet=[27,28,29,30,31,32],first=Q.slice(A,A+Math.max(3,Math.round((B-A)*.12)));
+  const gy=Math.min(...first.map(f=>Math.min(...feet.map(j=>f[j][1]))));for(const f of Q)for(const p of f)p[1]-=gy-.03;
   P=Q;
-  if(autoMarks){let best=A,bv=-1e9;for(let i=A;i<=B;i++){const f=P[i];if(!f)continue;const v=Math.max(f[31][1],f[32][1]);if(v>bv){bv=v;best=i;}}Cn=best;}
-  autoKick();$('scrub').max=N-1;['play','scrub','setA','setB','setC','save','exp'].forEach(id=>$(id).disabled=false);marks();draw3d();}
-function autoKick(){const m=$('kick').value;if(m!=='auto'){kick=m;}else if(P&&P[Cn]){kick=P[Cn][32][1]>=P[Cn][31][1]?'R':'L';}$('vK').textContent=kick==='R'?'Kanan':'Kiri';}
-function marks(){$('vA').textContent=A;$('vB').textContent=B;$('vC').textContent=Cn;const N=Math.max(1,raw.length-1),tl=$('tl');
-  tl.innerHTML=[[A,'#39c48a'],[Cn,'#ffd23f'],[B,'#ff6b6b']].map(([i,c])=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:'+c+'"></i>').join('');}
-['mir','smooth'].forEach(id=>$(id).onchange=()=>{if(raw.length)build(false);});
-$('kick').onchange=()=>{autoKick();};
-$('setA').onclick=()=>{A=Math.min(cur,Cn);marks();build(false);};
+  if(autoMarks){let best=A,bv=-1e9;for(let i=A;i<=B;i++){const v=Math.max(P[i][31][1],P[i][32][1]);if(v>bv){bv=v;best=i;}}Cn=best;}
+  autoKick();$('scrub').max=N-1;['play','scrub','setA','setB','setC','save','exp','edit','fPrev','fNext','kPrev','kNext','copyPrev','rstF','rstAll'].forEach(id=>$(id).disabled=false);
+  marks();draw3d();drawOverlay();}
+function autoKick(){const m=$('kick').value;if(m!=='auto')kick=m;else if(P&&P[Cn])kick=P[Cn][32][1]>=P[Cn][31][1]?'R':'L';$('vK').textContent=kick==='R'?'Kanan':'Kiri';}
+function marks(){$('vA').textContent=A;$('vB').textContent=B;$('vC').textContent=Cn;const N=Math.max(1,(base.length||raw.length)-1),tl=$('tl');
+  tl.innerHTML=keys().map(i=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:#5aa9ff;opacity:.85;height:14px;top:4px"></i>').join('')+
+    [[A,'#39c48a'],[Cn,'#ffd23f'],[B,'#ff6b6b']].map(([i,c])=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:'+c+'"></i>').join('');
+  $('kInfo').textContent='Keyframe: '+KF.size+(KF.has(cur)?' · frame ini KEYFRAME':'');}
+['mir','smooth'].forEach(id=>$(id).onchange=()=>build(false));
+$('kick').onchange=()=>autoKick();
+$('setA').onclick=()=>{A=Math.min(cur,Cn);build(false);};
 $('setB').onclick=()=>{B=Math.max(cur,Cn);marks();};
-$('setC').onclick=()=>{Cn=clamp(cur,A,B);autoKick();marks();};
-$('scrub').oninput=async e=>{cur=+e.target.value;draw3d();drawOverlay();if(vid.src){await seek(cur/FPS+.001);drawOverlay();}};
+$('setC').onclick=()=>{Cn=clamp(cur,A,B);autoKick();marks();draw3d();};
+
+// ---------- Navigasi frame ----------
+async function goFrame(i){const N=base.length||raw.length;if(!N)return;cur=clamp(i,0,N-1);$('scrub').value=cur;syncDepth();marks();draw3d();drawOverlay();
+  if(vid.src){await seek(cur/FPS+.001);drawOverlay();}}
+$('scrub').oninput=e=>goFrame(+e.target.value);
+$('fPrev').onclick=()=>goFrame(cur-1);$('fNext').onclick=()=>goFrame(cur+1);
+$('kPrev').onclick=()=>{const k=keys().filter(x=>x<cur);if(k.length)goFrame(k[k.length-1]);};
+$('kNext').onclick=()=>{const k=keys().find(x=>x>cur);if(k!==undefined)goFrame(k);};
+
+// ---------- Editor titik ----------
+function setEdit(on){editOn=on;$('edit').textContent='✏ EDIT TITIK: '+(on?'ON':'OFF');$('edit').classList.toggle('pri',on);drawOverlay();}
+$('edit').onclick=()=>setEdit(!editOn);
+function fit(){const W=ov.width,H=ov.height,s=Math.min(W/VW(),H/VH());return{s,ox:(W-VW()*s)/2,oy:(H-VH()*s)/2};}
+const toPx=(p,f)=>[f.ox+p[0]*VW()*f.s,f.oy+p[1]*VH()*f.s];
+let drag=null;
+ov.addEventListener('pointerdown',e=>{if(!editOn||!base[cur])return;e.preventDefault();const r=ov.getBoundingClientRect(),dpr=ov.width/r.width,x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr,f=fit(),n=eff(cur).n;
+  let best=-1,bd=34*dpr;for(const j of HANDLES){const q=toPx(n[j],f),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=j;}}
+  if(best<0)return;sel=best;ensureKey(cur);drag={id:e.pointerId};ov.setPointerCapture(e.pointerId);$('selName').textContent='Dipilih: '+NAMES[sel];syncDepth();drawOverlay();marks();});
+ov.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=ov.getBoundingClientRect(),dpr=ov.width/r.width,f=fit();
+  const nx=((e.clientX-r.left)*dpr-f.ox)/(VW()*f.s),ny=((e.clientY-r.top)*dpr-f.oy)/(VH()*f.s),now=eff(cur).n[sel],dx=nx-now[0],dy=ny-now[1],D=ensureKey(cur);
+  for(const j of [sel,...(LINK[sel]||[])]){D[j][0]+=dx;D[j][1]+=dy;}drawOverlay();});
+const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;build(false);};
+ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
+function syncDepth(){const ok=sel>=0&&base[cur];$('depth').disabled=!ok;if(!ok)return;const v=getD(cur)[sel][2];$('depth').value=v;$('depthV').textContent=(v>0?'+':'')+v.toFixed(2)+' m';}
+$('depth').oninput=e=>{if(sel<0)return;const v=+e.target.value,D=ensureKey(cur),old=D[sel][2];for(const j of [sel,...(LINK[sel]||[])])D[j][2]+=v-old;$('depthV').textContent=(v>0?'+':'')+v.toFixed(2)+' m';marks();};
+$('depth').onchange=()=>build(false);
+$('copyPrev').onclick=()=>{if(cur<1)return;const pe=eff(cur-1),pd=getD(cur-1),b=base[cur],D=ensureKey(cur);
+  for(let j=0;j<33;j++){D[j][0]=pe.n[j][0]-b.n[j][0];D[j][1]=pe.n[j][1]-b.n[j][1];D[j][2]=pd[j][2];}build(false);status('Pose frame '+(cur-1)+' disalin. Seret titik untuk betulkan.');};
+$('rstF').onclick=()=>{KF.delete(cur);build(false);syncDepth();};
+$('rstAll').onclick=()=>{if(!KF.size)return;KF=new Map();build(false);syncDepth();status('Semua edit dibuang.');};
 
 // ---------- Paparan ----------
-function drawOverlay(){const W=ov.width=ov.clientWidth*devicePixelRatio,H=ov.height=ov.clientHeight*devicePixelRatio;oc.clearRect(0,0,W,H);
-  const r=raw[cur];if(!r||!vid.videoWidth)return;const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),ox=(W-vid.videoWidth*s)/2,oy=(H-vid.videoHeight*s)/2;
-  const pt=p=>[ox+p[0]*vid.videoWidth*s,oy+p[1]*vid.videoHeight*s];oc.lineWidth=3*devicePixelRatio;oc.lineCap='round';
-  for(const[a,b]of BONES){const A2=pt(r.n[a]),B2=pt(r.n[b]);oc.strokeStyle=(a%2&&b%2)?'#ffd23f':'#39ff88';if(a===23&&b===24||a===11&&b===12)oc.strokeStyle='#fff';oc.beginPath();oc.moveTo(A2[0],A2[1]);oc.lineTo(B2[0],B2[1]);oc.stroke();}
-  for(const p of r.n){const q=pt(p);oc.fillStyle=p[2]>.5?'#fff':'#ff6b6b';oc.beginPath();oc.arc(q[0],q[1],3.5*devicePixelRatio,0,7);oc.fill();}}
-let yaw=.5,pit=.25,drag=null;
-v3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];v3.setPointerCapture(e.pointerId);});
-v3.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pit=clamp(pit+(e.clientY-drag[1])*.01,-.2,1.3);drag=[e.clientX,e.clientY];draw3d();});
-v3.addEventListener('pointerup',()=>{drag=null;});
-function draw3d(){const W=v3.width=v3.clientWidth*devicePixelRatio,H=v3.height=v3.clientHeight*devicePixelRatio;c3.fillStyle='#0e1527';c3.fillRect(0,0,W,H);
-  $('fno').textContent=cur+(raw.length?' / '+(raw.length-1):'');if(!P)return;
+function drawOverlay(nOverride){const W=ov.width=ov.clientWidth*devicePixelRatio,H=ov.height=ov.clientHeight*devicePixelRatio;oc.clearRect(0,0,W,H);
+  const n=nOverride||(base[cur]?eff(cur).n:raw[cur]&&raw[cur].n);if(!n)return;const f=fit(),dpr=devicePixelRatio;
+  oc.lineWidth=3*dpr;oc.lineCap='round';
+  for(const[a,b]of BONES){const A2=toPx(n[a],f),B2=toPx(n[b],f);oc.strokeStyle=(a===23&&b===24||a===11&&b===12)?'#fff':(a%2&&b%2)?'#ffd23f':'#39ff88';oc.beginPath();oc.moveTo(A2[0],A2[1]);oc.lineTo(B2[0],B2[1]);oc.stroke();}
+  for(const j of HANDLES){const q=toPx(n[j],f),isSel=j===sel&&editOn;oc.fillStyle=isSel?'#ffd23f':editOn?'rgba(255,255,255,.9)':'#fff';oc.strokeStyle='#0b1220';oc.lineWidth=2*dpr;
+    oc.beginPath();oc.arc(q[0],q[1],(isSel?10:editOn?7:3.5)*dpr,0,7);oc.fill();if(editOn)oc.stroke();}
+  if(editOn&&KF.has(cur)){oc.fillStyle='#5aa9ff';oc.font='800 '+(12*dpr)+'px system-ui';oc.fillText('KEYFRAME',10*dpr,20*dpr);}}
+let yaw=.5,pit=.25,drag3=null;
+v3.addEventListener('pointerdown',e=>{drag3=[e.clientX,e.clientY];v3.setPointerCapture(e.pointerId);});
+v3.addEventListener('pointermove',e=>{if(!drag3)return;yaw+=(e.clientX-drag3[0])*.01;pit=clamp(pit+(e.clientY-drag3[1])*.01,-.2,1.3);drag3=[e.clientX,e.clientY];draw3d();});
+v3.addEventListener('pointerup',()=>{drag3=null;});
+function draw3d(){const W=v3.width=v3.clientWidth*devicePixelRatio,H=v3.height=v3.clientHeight*devicePixelRatio,dpr=devicePixelRatio;c3.fillStyle='#0e1527';c3.fillRect(0,0,W,H);
+  $('fno').textContent=cur+((base.length||raw.length)?' / '+((base.length||raw.length)-1):'');if(!P)return;
   const f=P[cur]||P[A];if(!f)return;const cx=(P[Cn][23][0]+P[Cn][24][0])/2,cz=(P[Cn][23][2]+P[Cn][24][2])/2;
-  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),F=H*.42;
-  const pr=p=>{const x=p[0]-cx,y=p[1]-1,z=p[2]-cz,x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp+4.2;return[W/2+x1/z2*F*2.2,H*.55-y1/z2*F*2.2];};
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),Fo=H*.42;
+  const pr=p=>{const x=p[0]-cx,y=p[1]-1,z=p[2]-cz,x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp+4.2;return[W/2+x1/z2*Fo*2.2,H*.55-y1/z2*Fo*2.2];};
   c3.strokeStyle='rgba(255,255,255,.12)';c3.lineWidth=1;for(let i=-3;i<=3;i++){let a=pr([cx+i,0,cz-3]),b=pr([cx+i,0,cz+3]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();a=pr([cx-3,0,cz+i]);b=pr([cx+3,0,cz+i]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();}
-  c3.strokeStyle='#ff6b6b';c3.lineWidth=2;let a=pr([cx+1.2,0,cz]),b=pr([cx+2.2,0,cz]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();c3.fillStyle='#ff6b6b';c3.font=(11*devicePixelRatio)+'px system-ui';c3.fillText('JARING →',b[0]+4,b[1]);
-  const kf=P[Cn][kick==='R'?32:31],bp=pr(kf);c3.fillStyle='#ffd23f';c3.beginPath();c3.arc(bp[0],bp[1],7*devicePixelRatio,0,7);c3.fill();
-  c3.lineCap='round';c3.lineWidth=4*devicePixelRatio;
+  c3.strokeStyle='#ff6b6b';c3.lineWidth=2;let a=pr([cx+1.2,0,cz]),b=pr([cx+2.2,0,cz]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();c3.fillStyle='#ff6b6b';c3.font=(11*dpr)+'px system-ui';c3.fillText('JARING →',b[0]+4,b[1]);
+  const kf=P[Cn][kick==='R'?32:31],bp=pr(kf);c3.fillStyle='#ffd23f';c3.beginPath();c3.arc(bp[0],bp[1],7*dpr,0,7);c3.fill();
+  c3.lineCap='round';c3.lineWidth=4*dpr;
   for(const[i,j]of BONES){const p=pr(f[i]),q=pr(f[j]);c3.strokeStyle=(i===23&&j===24||i===11&&j===12)?'#fff':(i%2&&j%2)?'#ffd23f':'#39ff88';c3.beginPath();c3.moveTo(...p);c3.lineTo(...q);c3.stroke();}
-  const hd=pr(f[0]);c3.fillStyle='#c68b59';c3.beginPath();c3.arc(hd[0],hd[1],8*devicePixelRatio,0,7);c3.fill();
-  c3.fillStyle='rgba(255,255,255,.6)';c3.font=(11*devicePixelRatio)+'px system-ui';c3.fillText('Seret untuk pusing · kuning = kiri, hijau = kanan',8*devicePixelRatio,16*devicePixelRatio);}
+  if(sel>=0){const q=pr(f[sel]);c3.fillStyle='#ffd23f';c3.beginPath();c3.arc(q[0],q[1],6*dpr,0,7);c3.fill();}
+  const hd=pr(f[0]);c3.fillStyle='#c68b59';c3.beginPath();c3.arc(hd[0],hd[1],8*dpr,0,7);c3.fill();
+  c3.fillStyle='rgba(255,255,255,.6)';c3.font=(11*dpr)+'px system-ui';c3.fillText('Pratonton 3D · seret untuk pusing · kuning = kiri',8*dpr,16*dpr);}
 let pl=null;$('play').onclick=()=>{if(playing){playing=false;clearInterval(pl);$('play').textContent='▶ MAIN';return;}
-  playing=true;$('play').textContent='⏸ HENTI';cur=A;pl=setInterval(()=>{cur++;if(cur>B)cur=A;$('scrub').value=cur;draw3d();},1000/FPS);};
+  playing=true;$('play').textContent='⏸ HENTI';cur=A;pl=setInterval(()=>{cur++;if(cur>B)cur=A;$('scrub').value=cur;draw3d();drawOverlay();},1000/FPS);};
 addEventListener('resize',()=>{draw3d();drawOverlay();});
 
 // ---------- Simpan / eksport ----------
-function pack(){const fr=[];for(let i=A;i<=B;i++){const f=P[i]||P[A];fr.push(f.map(p=>p.map(v=>Math.round(v*1000)/1000)));}
-  return{v:1,name:'Roll spike '+new Date().toLocaleDateString('ms-MY'),fps:FPS,n:fr.length,c:Cn-A,kick,P:fr};}
+function pack(){const fr=[];for(let i=A;i<=B;i++)fr.push(P[i].map(p=>p.map(v=>Math.round(v*1000)/1000)));
+  return{v:1,name:(manual?'Manual ':'Roll spike ')+new Date().toLocaleDateString('ms-MY'),fps:FPS,n:fr.length,c:Cn-A,kick,P:fr};}
 function loadStore(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return{};}}
-function showSaved(){const s=loadStore().rollspike;$('saved').innerHTML=s?'<span class="ok">✓ Game guna mocap: '+s.name+' ('+s.n+' frame)</span>':'<span class="warn">Game guna animasi biasa (tiada mocap disimpan).</span>';}
+function showSaved(){const s=loadStore().rollspike;$('saved').innerHTML=s?'<span class="ok">✓ Game guna mocap: '+String(s.name).replace(/[<>&]/g,'')+' ('+s.n+' frame)</span>':'<span class="warn">Game guna animasi biasa (tiada mocap disimpan).</span>';}
 $('save').onclick=()=>{const st=loadStore();st.rollspike=pack();try{localStorage.setItem(KEY,JSON.stringify(st));status('Disimpan! Buka game dan buat SPIKE.');}catch(e){status('Gagal simpan: storan penuh.');}showSaved();};
 $('del').onclick=()=>{const st=loadStore();delete st.rollspike;localStorage.setItem(KEY,JSON.stringify(st));showSaved();};
 $('exp').onclick=()=>{const blob=new Blob([JSON.stringify(pack())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mocap-rollspike.json';document.body.appendChild(a);a.click();a.remove();};
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.P||!d.P.length||d.P[0].length!==33)throw 0;
-  const st=loadStore();st.rollspike=d;localStorage.setItem(KEY,JSON.stringify(st));P=d.P;raw=d.P.map(()=>null);A=0;B=d.n-1;Cn=d.c;kick=d.kick;cur=Cn;
+  const st=loadStore();st.rollspike=d;localStorage.setItem(KEY,JSON.stringify(st));P=d.P;raw=[];base=[];A=0;B=d.n-1;Cn=d.c;kick=d.kick;cur=Cn;
   $('scrub').max=d.n-1;['play','scrub','save','exp'].forEach(id=>$(id).disabled=false);marks();draw3d();status('JSON diimport & disimpan ke game.');showSaved();}catch(err){status('Fail JSON tak sah.');}};
 showSaved();draw3d();
 </script>
