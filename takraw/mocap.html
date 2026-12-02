@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Mocap Studio — Takraw</title>
+<style>
+/* VOICE: bengkel animasi — teknikal tapi mesra
+   IDEA: meja suntingan video sukan dengan rangka pemain
+   PICTURE: video + rangka hijau di atas, pratonton 3D di sebelah
+   COLOUR/TYPE: malam gelanggang (biru gelap), kuning bola, hijau rangka; system sans tebal
+   LAYOUT: satu lajur di telefon, dua lajur di skrin lebar */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1220;color:#eef2f8;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1{font-size:26px;line-height:1.1;margin:4px 0 2px}h1 b{color:#ffd23f}
+.sub{opacity:.7;font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:#121a2e;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px}
+.stage{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:9/12;max-height:62vh;margin:0 auto}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#view3d{width:100%;aspect-ratio:4/3;background:#0e1527;border-radius:10px;display:block;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,.btn,label.btn{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:#1a2440;color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible{outline:3px solid #ffd23f}
+button.pri{background:#ffd23f;color:#1a1200;border-color:#ffd23f}
+button.grn{background:#2e7d5b;border-color:#39c48a}
+button:disabled{opacity:.4;cursor:not-allowed}
+input[type=file]{display:none}
+input[type=range]{flex:1;accent-color:#ffd23f;min-height:36px}
+select{min-height:44px;border-radius:10px;background:#1a2440;color:#fff;border:2px solid rgba(255,255,255,.15);font:700 14px system-ui;padding:0 8px}
+.bar{height:10px;border-radius:6px;background:#0e1527;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#39c48a,#ffd23f)}
+.st{font-size:13px;font-weight:700;color:#9fd0ff;min-height:20px}
+.mk{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.mk span{background:#0e1527;border-radius:8px;padding:4px 8px}
+.tl{position:relative;height:22px;margin-top:-4px}
+.tl i{position:absolute;top:0;width:3px;height:22px;border-radius:2px}
+.help{font-size:13px;opacity:.85}.help li{margin:4px 0}
+.ok{color:#39ff88}.warn{color:#ff9f43}
+.cr{font-size:11px;opacity:.5;text-align:center;margin-top:14px}
+a{color:#ffd23f}
+</style>
+</head>
+<body>
+<div class="grid">
+  <div style="grid-column:1/-1">
+    <h1>Mocap <b>Studio</b></h1>
+    <div class="sub">Tukar video biasa jadi animasi pemain dalam Takraw FPV. Seluruh badan mesti nampak, seorang sahaja dalam video.</div>
+  </div>
+
+  <div class="card">
+    <div class="stage" id="stage"><video id="vid" playsinline muted preload="auto"></video><canvas id="ov"></canvas></div>
+    <div class="row">
+      <label class="btn pri" for="file">📹 PILIH VIDEO</label><input type="file" id="file" accept="video/*">
+      <button id="run" disabled>⚙ PROSES</button>
+      <select id="model" title="Model AI"><option value="full">Model: Penuh</option><option value="lite">Model: Laju</option><option value="heavy">Model: Tepat</option></select>
+    </div>
+    <div class="row"><div class="bar"><i id="prog"></i></div><span class="st" id="pct">0%</span></div>
+    <div class="st" id="status">Pilih video roll spike (atau gerakan lain) dari galeri.</div>
+  </div>
+
+  <div class="card">
+    <canvas id="view3d"></canvas>
+    <div class="row">
+      <button id="play" disabled>▶ MAIN</button>
+      <input type="range" id="scrub" min="0" max="0" value="0" disabled>
+      <span class="st" id="fno">0</span>
+    </div>
+    <div class="tl" id="tl"></div>
+    <div class="row">
+      <button id="setA" disabled>⟦ MULA</button>
+      <button id="setC" disabled>⚽ SENTUH BOLA</button>
+      <button id="setB" disabled>TAMAT ⟧</button>
+    </div>
+    <div class="mk"><span>Mula: <b id="vA">-</b></span><span>Sentuh: <b id="vC">-</b></span><span>Tamat: <b id="vB">-</b></span><span>Kaki sepak: <b id="vK">-</b></span><span>Frame dikesan: <b id="vD">-</b></span></div>
+    <div class="row">
+      <label class="btn" style="font-weight:700"><input type="checkbox" id="mir" style="display:inline;width:18px;height:18px"> Jaring di KIRI video</label>
+      <select id="smooth"><option value="0">Licin: Tiada</option><option value="1">Licin: Sikit</option><option value="2" selected>Licin: Sederhana</option><option value="4">Licin: Banyak</option></select>
+      <select id="kick"><option value="auto">Kaki: Auto</option><option value="R">Kaki kanan</option><option value="L">Kaki kiri</option></select>
+    </div>
+    <div class="row">
+      <button class="grn" id="save" disabled>💾 SIMPAN KE GAME (Roll Spike)</button>
+    </div>
+    <div class="row">
+      <button id="exp" disabled>⬇ Eksport JSON</button>
+      <label class="btn" for="imp">⬆ Import JSON</label><input type="file" id="imp" accept=".json,application/json">
+      <button id="del">🗑 Padam dari game</button>
+    </div>
+    <div class="st" id="saved"></div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1">
+    <b>Tips rakaman</b>
+    <ol class="help">
+      <li>Kamera statik (tripod / letak atas sesuatu), dari sisi depan pemain — macam video bola gantung tu.</li>
+      <li>Seluruh badan nampak dari mula hingga mendarat. Seorang sahaja dalam frame.</li>
+      <li>Cahaya terang, baju berbeza warna dengan latar.</li>
+      <li>Lepas proses, gerakkan slider dan tekan <b>⚽ SENTUH BOLA</b> pada frame kaki kena bola. Potong dengan <b>MULA</b> &amp; <b>TAMAT</b>.</li>
+      <li>Tandakan <b>Jaring di KIRI video</b> kalau bola/jaring di sebelah kiri dalam video.</li>
+      <li>Tekan <b>SIMPAN KE GAME</b>, kemudian buka game — setiap SPIKE guna gerakan ini. <a href="./">Buka Takraw FPV →</a></li>
+    </ol>
+  </div>
+</div>
+<div class="cr">Dicipta oleh Arif Aziz · by gelanggangdigital · Pose AI: MediaPipe</div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
+const MODELS={lite:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  full:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
+  heavy:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task'};
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32],[0,11],[0,12]];
+const FPS=30,KEY='takrawMocap';
+const vid=$('vid'),ov=$('ov'),oc=ov.getContext('2d'),v3=$('view3d'),c3=v3.getContext('2d');
+let raw=[],P=null,cur=0,A=0,B=0,Cn=0,kick='R',playing=false,landmarker=null,modelName='';
+const status=t=>{$('status').textContent=t;};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+// ---------- Video ----------
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);raw=[];P=null;
+  status('Memuat video…');vid.onloadedmetadata=()=>{fitStage();status('Video sedia: '+vid.duration.toFixed(1)+' s. Tekan PROSES.');$('run').disabled=false;drawOverlay();};};
+function fitStage(){const st=$('stage');if(vid.videoWidth)st.style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight;}
+const seek=t=>new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;vid.removeEventListener('seeked',fin);res();}};vid.addEventListener('seeked',fin);vid.currentTime=t;setTimeout(fin,1500);});
+
+// ---------- MediaPipe ----------
+async function getLandmarker(){const m=$('model').value;if(landmarker&&modelName===m)return landmarker;
+  status('Memuat AI pose ('+m+')… perlu internet pada kali pertama.');
+  const {PoseLandmarker,FilesetResolver}=await import(CDN+'/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks(CDN+'/wasm');
+  const opt=d=>({baseOptions:{modelAssetPath:MODELS[m],delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.45,minPosePresenceConfidence:.45,minTrackingConfidence:.45});
+  try{landmarker=await PoseLandmarker.createFromOptions(fs,opt('GPU'));}catch(e){landmarker=await PoseLandmarker.createFromOptions(fs,opt('CPU'));}
+  modelName=m;return landmarker;}
+$('run').onclick=async()=>{$('run').disabled=true;
+  try{const lm=await getLandmarker();const N=Math.max(1,Math.floor(vid.duration*FPS));raw=new Array(N);
+    for(let i=0;i<N;i++){await seek(Math.min(vid.duration-.001,i/FPS+.001));
+      let r=null;try{r=lm.detectForVideo(vid,i*34+1);}catch(e){}
+      if(r&&r.landmarks&&r.landmarks[0]&&r.worldLandmarks&&r.worldLandmarks[0])
+        raw[i]={n:r.landmarks[0].map(p=>[p.x,p.y,p.visibility??1]),w:r.worldLandmarks[0].map(p=>[p.x,p.y,p.z])};else raw[i]=null;
+      cur=i;drawOverlay();const pc=Math.round((i+1)/N*100);$('prog').style.width=pc+'%';$('pct').textContent=pc+'%';
+      if(i%3===0)status('Mengesan pose… frame '+(i+1)+' / '+N);}
+    const got=raw.filter(Boolean).length;$('vD').textContent=got+' / '+raw.length;
+    if(got<10){status('Pose tak dikesan cukup. Cuba video lain (seluruh badan nampak, cahaya terang).');$('run').disabled=false;return;}
+    A=raw.findIndex(Boolean);B=raw.length-1-[...raw].reverse().findIndex(Boolean);build(true);
+    status('Siap! Semak rangka, tanda SENTUH BOLA, kemudian SIMPAN KE GAME.');
+  }catch(e){console.error(e);status('Gagal muat AI pose: '+(e&&e.message||e)+'. Pastikan ada internet dan buka di Chrome/Safari.');}
+  $('run').disabled=false;};
+
+// ---------- Tukar ke koordinat game ----------
+// Paksi gerakan: x = ke arah jaring, y = atas, z = ke arah kamera. Skala: pinggul→buku lali = 0.92 m (pemain game).
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;},pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(s.length*p))]:0;};
+const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function build(autoMarks){
+  const N=raw.length,vw=vid.videoWidth||1,vh=vid.videoHeight||1,sg=$('mir').checked?-1:1;
+  // isi frame hilang (interpolasi)
+  const F=raw.map((x,i)=>{if(x)return x;let a=i-1,b=i+1;while(a>=0&&!raw[a])a--;while(b<N&&!raw[b])b++;
+    const ra=a>=0?raw[a]:null,rb=b<N?raw[b]:null;if(!ra&&!rb)return null;if(!ra||!rb)return ra||rb;
+    const t=(i-a)/(b-a),L=(P,Q)=>P.map((p,j)=>p.map((v,k)=>v+(Q[j][k]-v)*t));return{n:L(ra.n,rb.n),w:L(ra.w,rb.w)};});
+  const legW=[],legP=[];
+  for(const f of F){if(!f)continue;const w=f.w,n=f.n.map(p=>[p[0]*vw,p[1]*vh,0]);
+    legW.push((d3(w[23],w[25])+d3(w[25],w[27])+d3(w[24],w[26])+d3(w[26],w[28]))/2);
+    legP.push((d3(n[23],n[25])+d3(n[25],n[27])+d3(n[24],n[26])+d3(n[26],n[28]))/2);}
+  const Lw=med(legW)||.85,mpp=Lw/(pct(legP,.8)||1),g=.92/Lw;
+  const h0=F.find(Boolean),hx0=(h0.n[23][0]+h0.n[24][0])/2*vw,hy0=(h0.n[23][1]+h0.n[24][1])/2*vh;
+  let Q=F.map(f=>{if(!f)return null;const hx=(f.n[23][0]+f.n[24][0])/2*vw,hy=(f.n[23][1]+f.n[24][1])/2*vh,rx=sg*(hx-hx0)*mpp*g,ry=-(hy-hy0)*mpp*g;
+    return f.w.map(p=>[rx+sg*p[0]*g,ry-p[1]*g,-p[2]*g]);});
+  // licinkan
+  const k=+$('smooth').value;if(k>0){const S=Q.map(f=>f&&f.map(p=>p.slice()));
+    for(let i=0;i<N;i++){if(!Q[i])continue;for(let j=0;j<33;j++)for(let c=0;c<3;c++){let s=0,n=0;for(let d=-k;d<=k;d++){const q=Q[i+d];if(q){s+=q[j][c];n++;}}S[i][j][c]=s/n;}}Q=S;}
+  // lantai: kaki terendah di awal = 0
+  const feet=[27,28,29,30,31,32],first=Q.slice(A,A+Math.max(3,Math.round((B-A)*.12))).filter(Boolean);
+  const gy=Math.min(...first.map(f=>Math.min(...feet.map(j=>f[j][1]))));for(const f of Q)if(f)for(const p of f)p[1]-=gy-.03;
+  P=Q;
+  if(autoMarks){let best=A,bv=-1e9;for(let i=A;i<=B;i++){const f=P[i];if(!f)continue;const v=Math.max(f[31][1],f[32][1]);if(v>bv){bv=v;best=i;}}Cn=best;}
+  autoKick();$('scrub').max=N-1;['play','scrub','setA','setB','setC','save','exp'].forEach(id=>$(id).disabled=false);marks();draw3d();}
+function autoKick(){const m=$('kick').value;if(m!=='auto'){kick=m;}else if(P&&P[Cn]){kick=P[Cn][32][1]>=P[Cn][31][1]?'R':'L';}$('vK').textContent=kick==='R'?'Kanan':'Kiri';}
+function marks(){$('vA').textContent=A;$('vB').textContent=B;$('vC').textContent=Cn;const N=Math.max(1,raw.length-1),tl=$('tl');
+  tl.innerHTML=[[A,'#39c48a'],[Cn,'#ffd23f'],[B,'#ff6b6b']].map(([i,c])=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:'+c+'"></i>').join('');}
+['mir','smooth'].forEach(id=>$(id).onchange=()=>{if(raw.length)build(false);});
+$('kick').onchange=()=>{autoKick();};
+$('setA').onclick=()=>{A=Math.min(cur,Cn);marks();build(false);};
+$('setB').onclick=()=>{B=Math.max(cur,Cn);marks();};
+$('setC').onclick=()=>{Cn=clamp(cur,A,B);autoKick();marks();};
+$('scrub').oninput=async e=>{cur=+e.target.value;draw3d();drawOverlay();if(vid.src){await seek(cur/FPS+.001);drawOverlay();}};
+
+// ---------- Paparan ----------
+function drawOverlay(){const W=ov.width=ov.clientWidth*devicePixelRatio,H=ov.height=ov.clientHeight*devicePixelRatio;oc.clearRect(0,0,W,H);
+  const r=raw[cur];if(!r||!vid.videoWidth)return;const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),ox=(W-vid.videoWidth*s)/2,oy=(H-vid.videoHeight*s)/2;
+  const pt=p=>[ox+p[0]*vid.videoWidth*s,oy+p[1]*vid.videoHeight*s];oc.lineWidth=3*devicePixelRatio;oc.lineCap='round';
+  for(const[a,b]of BONES){const A2=pt(r.n[a]),B2=pt(r.n[b]);oc.strokeStyle=(a%2&&b%2)?'#ffd23f':'#39ff88';if(a===23&&b===24||a===11&&b===12)oc.strokeStyle='#fff';oc.beginPath();oc.moveTo(A2[0],A2[1]);oc.lineTo(B2[0],B2[1]);oc.stroke();}
+  for(const p of r.n){const q=pt(p);oc.fillStyle=p[2]>.5?'#fff':'#ff6b6b';oc.beginPath();oc.arc(q[0],q[1],3.5*devicePixelRatio,0,7);oc.fill();}}
+let yaw=.5,pit=.25,drag=null;
+v3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];v3.setPointerCapture(e.pointerId);});
+v3.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pit=clamp(pit+(e.clientY-drag[1])*.01,-.2,1.3);drag=[e.clientX,e.clientY];draw3d();});
+v3.addEventListener('pointerup',()=>{drag=null;});
+function draw3d(){const W=v3.width=v3.clientWidth*devicePixelRatio,H=v3.height=v3.clientHeight*devicePixelRatio;c3.fillStyle='#0e1527';c3.fillRect(0,0,W,H);
+  $('fno').textContent=cur+(raw.length?' / '+(raw.length-1):'');if(!P)return;
+  const f=P[cur]||P[A];if(!f)return;const cx=(P[Cn][23][0]+P[Cn][24][0])/2,cz=(P[Cn][23][2]+P[Cn][24][2])/2;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),F=H*.42;
+  const pr=p=>{const x=p[0]-cx,y=p[1]-1,z=p[2]-cz,x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp+4.2;return[W/2+x1/z2*F*2.2,H*.55-y1/z2*F*2.2];};
+  c3.strokeStyle='rgba(255,255,255,.12)';c3.lineWidth=1;for(let i=-3;i<=3;i++){let a=pr([cx+i,0,cz-3]),b=pr([cx+i,0,cz+3]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();a=pr([cx-3,0,cz+i]);b=pr([cx+3,0,cz+i]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();}
+  c3.strokeStyle='#ff6b6b';c3.lineWidth=2;let a=pr([cx+1.2,0,cz]),b=pr([cx+2.2,0,cz]);c3.beginPath();c3.moveTo(...a);c3.lineTo(...b);c3.stroke();c3.fillStyle='#ff6b6b';c3.font=(11*devicePixelRatio)+'px system-ui';c3.fillText('JARING →',b[0]+4,b[1]);
+  const kf=P[Cn][kick==='R'?32:31],bp=pr(kf);c3.fillStyle='#ffd23f';c3.beginPath();c3.arc(bp[0],bp[1],7*devicePixelRatio,0,7);c3.fill();
+  c3.lineCap='round';c3.lineWidth=4*devicePixelRatio;
+  for(const[i,j]of BONES){const p=pr(f[i]),q=pr(f[j]);c3.strokeStyle=(i===23&&j===24||i===11&&j===12)?'#fff':(i%2&&j%2)?'#ffd23f':'#39ff88';c3.beginPath();c3.moveTo(...p);c3.lineTo(...q);c3.stroke();}
+  const hd=pr(f[0]);c3.fillStyle='#c68b59';c3.beginPath();c3.arc(hd[0],hd[1],8*devicePixelRatio,0,7);c3.fill();
+  c3.fillStyle='rgba(255,255,255,.6)';c3.font=(11*devicePixelRatio)+'px system-ui';c3.fillText('Seret untuk pusing · kuning = kiri, hijau = kanan',8*devicePixelRatio,16*devicePixelRatio);}
+let pl=null;$('play').onclick=()=>{if(playing){playing=false;clearInterval(pl);$('play').textContent='▶ MAIN';return;}
+  playing=true;$('play').textContent='⏸ HENTI';cur=A;pl=setInterval(()=>{cur++;if(cur>B)cur=A;$('scrub').value=cur;draw3d();},1000/FPS);};
+addEventListener('resize',()=>{draw3d();drawOverlay();});
+
+// ---------- Simpan / eksport ----------
+function pack(){const fr=[];for(let i=A;i<=B;i++){const f=P[i]||P[A];fr.push(f.map(p=>p.map(v=>Math.round(v*1000)/1000)));}
+  return{v:1,name:'Roll spike '+new Date().toLocaleDateString('ms-MY'),fps:FPS,n:fr.length,c:Cn-A,kick,P:fr};}
+function loadStore(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return{};}}
+function showSaved(){const s=loadStore().rollspike;$('saved').innerHTML=s?'<span class="ok">✓ Game guna mocap: '+s.name+' ('+s.n+' frame)</span>':'<span class="warn">Game guna animasi biasa (tiada mocap disimpan).</span>';}
+$('save').onclick=()=>{const st=loadStore();st.rollspike=pack();try{localStorage.setItem(KEY,JSON.stringify(st));status('Disimpan! Buka game dan buat SPIKE.');}catch(e){status('Gagal simpan: storan penuh.');}showSaved();};
+$('del').onclick=()=>{const st=loadStore();delete st.rollspike;localStorage.setItem(KEY,JSON.stringify(st));showSaved();};
+$('exp').onclick=()=>{const blob=new Blob([JSON.stringify(pack())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mocap-rollspike.json';document.body.appendChild(a);a.click();a.remove();};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.P||!d.P.length||d.P[0].length!==33)throw 0;
+  const st=loadStore();st.rollspike=d;localStorage.setItem(KEY,JSON.stringify(st));P=d.P;raw=d.P.map(()=>null);A=0;B=d.n-1;Cn=d.c;kick=d.kick;cur=Cn;
+  $('scrub').max=d.n-1;['play','scrub','save','exp'].forEach(id=>$(id).disabled=false);marks();draw3d();status('JSON diimport & disimpan ke game.');showSaved();}catch(err){status('Fail JSON tak sah.');}};
+showSaved();draw3d();
+</script>
+</body>
+</html>

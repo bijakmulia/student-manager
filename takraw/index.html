@@ -66,6 +66,7 @@ details{margin-top:12px;background:#0e1527;border-radius:10px;padding:10px 12px}
 summary{font-weight:800;cursor:pointer;min-height:28px}
 details ol{padding-left:18px;font-size:13.5px;line-height:1.55;opacity:.9}
 details li{margin:6px 0}
+.card a{color:#ffd23f;font-weight:800}
 .cr{font-size:11px;opacity:.5;margin-top:12px;text-align:center}
 #rot{display:none}
 @media (orientation:portrait) and (max-width:700px){#rot{display:block;position:fixed;bottom:150px;left:50%;transform:translateX(-50%);z-index:5;font-size:12px;background:rgba(255,210,63,.9);color:#111;padding:6px 12px;border-radius:20px;font-weight:800;pointer-events:none}}
@@ -132,6 +133,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
     </div>
 
     <button class="go alt" id="fsMenu">⛶ SKRIN PENUH</button>
+    <div class="sub" id="mocapInfo" style="margin:10px 0 0"></div>
     <button class="go alt" id="backApp" style="display:none">↩ KEMBALI KE EDURANK</button>
     <div class="sub" id="fsNote" style="display:none;margin-top:8px"></div>
     <details>
@@ -482,7 +484,7 @@ document.querySelectorAll('.seg[data-d]').forEach(b=>b.onclick=()=>{document.que
 document.querySelectorAll('.km').forEach(b=>b.onclick=()=>{document.querySelectorAll('.km').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.kmode=b.dataset.k;applyKMode();});
 function applyKMode(){document.body.classList.toggle('rel',S.kmode==='release');}applyKMode();
 function readOpts(){S.ring=$('optRing').checked;S.auto=$('optAuto').checked;S.sens=+$('optSens').value;}
-$('start').onclick=()=>{ensureAudio();readOpts();S.mode='ai';goFull(true);startMatch();};
+$('start').onclick=()=>{ensureAudio();readOpts();loadMocap();S.mode='ai';goFull(true);startMatch();};
 function isFull(){return!!(document.fullscreenElement||document.webkitFullscreenElement);}
 function fsFail(quiet){if(quiet)return;const n=$('fsNote');n.style.display='block';n.textContent='Skrin penuh disekat di sini. Buka link game dalam tab browser sendiri (Chrome/Safari), atau di iPhone: Kongsi → Add to Home Screen.';if($('menu').style.display==='none')msgL('Skrin penuh disekat','#ff9f43',1800);}
 function goFull(quiet){const d=document.documentElement;
@@ -538,7 +540,7 @@ function sendSnap(force){if(S.mode!=='host')return;const now=performance.now();i
   netSend({t:'s',b:[ball.x,ball.y,ball.z,ball.vx,ball.vy,ball.vz,ball.a1,ball.a2].map(r3).concat([ball.live?1:0,ball.held?(TM[0].includes(ball.held)?0:1):-1]),
     p:[...TM[0],...TM[1]].map(q=>[r3(q.x),r3(q.z),r3(q.face),r3(q.kickT),r3(q.jumpT),r3(q.mv),r3(q.run),r3(q.ready||0)]),
     s:[S.phase,S.score,S.sets,S.set,S.serveTeam,S.touches,S.lastTeam,S.toss,S.ctrl,r3(S.tsc),S.servePhase?1:0,S.stats],
-    c:S.cine?[S.cine.t,S.cine.pi,S.cine.T,S.cine.sx,S.cine.sz,S.cine.hx,S.cine.hy,S.cine.hz,S.cine.lx,S.cine.lz,S.cine.dx,S.cine.dz,S.cine.k].map((v,i)=>i<2?v:r3(v)):0,ev:evq.splice(0)});}
+    c:S.cine?[S.cine.t,S.cine.pi,S.cine.T,S.cine.sx,S.cine.sz,S.cine.hx,S.cine.hy,S.cine.hz,S.cine.lx,S.cine.lz,S.cine.dx,S.cine.dz,S.cine.k,S.cine.bx,S.cine.by,S.cine.bz].map((v,i)=>i<2?v:r3(v)):0,ev:evq.splice(0)});}
 // Tetamu: pandangan dicerminkan supaya pasukan sendiri sentiasa TM[0] di z<0
 function applySnap(d){const fl=x=>x<0?x:1-x,sw=a=>[a[1],a[0]],b=d.b;
   ball.x=-b[0];ball.y=b[1];ball.z=-b[2];ball.vx=-b[3];ball.vy=b[4];ball.vz=-b[5];ball.a1=b[6];ball.a2=b[7];ball.live=!!b[8];ball.held=b[9]<0?null:TM[fl(b[9])][1];
@@ -547,7 +549,7 @@ function applySnap(d){const fl=x=>x<0?x:1-x,sw=a=>[a[1],a[0]],b=d.b;
   d.p.forEach((q,i)=>{const p=i<3?TM[1][i]:TM[0][i-3];p.sx=-q[0];p.sz=-q[1];p.face=q[2]+Math.PI;p.kickT=q[3];p.jumpT=q[4];p.mv=q[5];p.run=q[6];p.ready=q[7]||0;
     if(p===me()){const e=Math.hypot(p.x-p.sx,p.z-p.sz);if(e>.8||locked(0)){p.x=p.sx;p.z=p.sz;}}});
   {const wasMine=S.cine&&S.cine.t===0;
-   if(d.c){const c=d.c,t=fl(c[0]);S.cine={t,pi:c[1],T:c[2],sx:-c[3],sz:-c[4],hx:-c[5],hy:c[6],hz:-c[7],lx:-c[8],lz:-c[9],dx:-c[10],dz:-c[11],k:c[12]};}
+   if(d.c){const c=d.c,t=fl(c[0]);S.cine={t,pi:c[1],T:c[2],sx:-c[3],sz:-c[4],hx:-c[5],hy:c[6],hz:-c[7],lx:-c[8],lz:-c[9],dx:-c[10],dz:-c[11],k:c[12],bx:-c[13],by:c[14],bz:-c[15]};if(MOCAP&&c.length>13)mocapSetup(S.cine);}
    else if(S.cine){const c=S.cine;if(c.t===0){look.yaw=Math.atan2(ball.x-me().x,ball.z-me().z);look.pitch=-.05;}S.cine=null;}}
   if(S.ctrl[0]!==prevCtrl){S.snap=.35;S.track=Math.max(.2,S.track*.5);}
   if(S.phase==='serveReady'&&prevPhase!=='serveReady'){look.yaw=0;look.pitch=-.04;S.track=.3;for(const t of TM)for(const p of t){p.x=p.sx;p.z=p.sz;}}
@@ -628,18 +630,44 @@ const locM=(A,v)=>[A.R[0]*v[0]+A.U[0]*v[1]+A.F[0]*v[2],A.R[1]*v[0]+A.U[1]*v[1]+A
 const m2w=(dx,dz,v)=>[v[0]*dx+v[2]*dz,v[1],v[0]*dz-v[2]*dx];
 function kickFootOff(dx,dz){const q=rollRaw(CINE_HIT),A=torsoAx(q.th,q.ps),hipR=locM(A,[.11,0,0]),t=locM(A,q.Rt),sh=locM(A,q.Rs);
   return m2w(dx,dz,[hipR[0]+(t[0]+sh[0])*.46,hipR[1]+(t[1]+sh[1])*.46+.04,hipR[2]+(t[2]+sh[2])*.46]);}
+// ===== MOCAP (dari Mocap Studio, disimpan dalam localStorage) =====
+let MOCAP=null;
+function loadMocap(){try{const m=JSON.parse(localStorage.getItem('takrawMocap')||'null'),r=m&&m.rollspike;MOCAP=r&&r.P&&r.P.length>5&&r.P[0].length===33?r:null;}catch(e){MOCAP=null;}
+  const el=document.getElementById('mocapInfo');if(el)el.innerHTML=MOCAP?'🎥 Animasi roll spike: <b style="color:#39ff88">MOCAP</b> ('+String(MOCAP.name||'').replace(/[<>&"]/g,'')+') · <a href="mocap.html">Mocap Studio</a>':'🎥 Buat animasi roll spike dari video sendiri: <a href="mocap.html">Mocap Studio →</a>';}
+const mid3=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+function mcW(c,p,f){const M=MOCAP,v=m2w(c.dx,c.dz,[p[0]-c.Fc[0],0,p[2]-c.Fc[2]]),cc=M.c,n=M.n;
+  const w=f<=cc?sm(clamp(f/Math.max(1,cc),0,1)):sm(clamp((n-1-f)/Math.max(1,n-1-cc),0,1));
+  return[c.bx+v[0],Math.max(0,p[1]+c.dyM*w),c.bz+v[2]];}
+function mocapSetup(c){const M=MOCAP;if(!M)return;const kj=M.kick==='L'?31:32;c.mc=1;c.Fc=M.P[M.c][kj];c.dyM=c.by-c.Fc[1];
+  const hc=mcW(c,mid3(M.P[M.c][23],M.P[M.c][24]),M.c);c.hx=hc[0];c.hy=hc[1];c.hz=hc[2];
+  const he=mcW(c,mid3(M.P[M.n-1][23],M.P[M.n-1][24]),M.n-1),s=sg(c.t);c.lx=clamp(he[0],-4.6,4.6);c.lz=clamp(he[2]*s,-9,-.3)*s;}
+function mocapPose(c,T){const M=MOCAP,cc=M.c,n=M.n,f=T<=CINE_HIT?T/CINE_HIT*cc:cc+(T-CINE_HIT)/(CINE_T-CINE_HIT)*(n-1-cc),fc=clamp(f,0,n-1),f0=Math.floor(fc),f1=Math.min(n-1,f0+1),u=fc-f0;
+  const J=M.P[f0].map((p,j)=>{const q=M.P[f1][j];return mcW(c,[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,p[2]+(q[2]-p[2])*u],fc);});
+  return{mocap:true,J,hip:mid3(J[23],J[24])};}
+function drawMocap(J,col){const skin='#c68b59',sock='#f2f2f2',shoe='#e9e9e9',L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];ctx.lineCap='round';
+  const leg=(h,k,a,ft,he)=>({d:tc(J[k][0],J[k][1],J[k][2])[2],f:()=>{line3(L(J[h],J[k],.35),J[k],.1,skin);line3(J[h],L(J[h],J[k],.42),.15,col.short);line3(J[k],J[a],.085,skin);line3(L(J[k],J[a],.55),J[a],.09,sock);line3(J[he],J[ft],.1,shoe);}});
+  const arm=(s,e,w)=>({d:tc(J[e][0],J[e][1],J[e][2])[2],f:()=>{line3(J[s],L(J[s],J[e],.35),.1,col.shirt);line3(J[s],J[e],.075,skin);line3(J[e],J[w],.07,skin);}});
+  const parts=[leg(23,25,27,31,29),leg(24,26,28,32,30),arm(11,13,15),arm(12,14,16)].sort((a,b)=>b.d-a.d);
+  parts.slice(0,2).forEach(o=>o.f());
+  const hp=mid3(J[23],J[24]),sh=mid3(J[11],J[12]);line3(J[23],J[24],.2,col.short);line3(L(hp,sh,-.05),L(hp,sh,.18),.3,col.short);line3(L(hp,sh,.1),sh,.34,col.shirt);
+  parts.slice(2).forEach(o=>o.f());
+  const ec=mid3(J[7],J[8]),nz=J[0],fd=[nz[0]-ec[0],nz[1]-ec[1],nz[2]-ec[2]],fl=Math.hypot(...fd)||1,hc=L(ec,nz,.25);
+  const hair=[hc[0]-fd[0]/fl*.03,hc[1]-fd[1]/fl*.03+.02,hc[2]-fd[2]/fl*.03],face=[hc[0]+fd[0]/fl*.02,hc[1]+fd[1]/fl*.02,hc[2]+fd[2]/fl*.02];
+  const see=fd[0]*(C.x-hc[0])+fd[1]*(C.y-hc[1])+fd[2]*(C.z-hc[2])>0,lay=[[hair,.118,'#1a1a1a'],[face,.104,skin]];if(!see)lay.reverse();
+  line3(sh,hc,.08,skin);
+  for(const[pt,r,cl]of lay){const q=tc(pt[0],pt[1],pt[2]);if(q[2]>NEAR){const s2=ps(q);ctx.fillStyle=cl;ctx.beginPath();ctx.arc(s2[0],s2[1],r*F/q[2],0,7);ctx.fill();}}}
 function startCine(t,pi){const b=ball,P=TM[t][pi],hv=Math.hypot(b.vx,b.vz)||1,dx=b.vx/hv,dz=b.vz/hv,s=sg(t),o=kickFootOff(dx,dz);
   const hx=b.x-o[0],hy=clamp(b.y-o[1],.9,1.7),hz=b.z-o[2];
   let lx=hx-dx*.25,lz=hz-dz*.25;lx=clamp(lx,-4.6,4.6);lz=clamp(lz*s,-9,-.3)*s;
   const T=timeToH(.9);const k=T?Math.max(.04,T*.85/(CINE_T-CINE_HIT)):.3;
-  S.cine={t,pi,T:0,sx:P.x,sz:P.z,hx,hy,hz,lx,lz,dx,dz,k};
+  S.cine={t,pi,T:0,sx:P.x,sz:P.z,hx,hy,hz,lx,lz,dx,dz,k,bx:b.x,by:b.y,bz:b.z};if(MOCAP)mocapSetup(S.cine);
   if(human(1-t))say(1-t,'REJAM! CEPAT KE TEMPAT BOLA!','#ff4d4d',1800);}
 function cineEnd(){const c=S.cine;if(!c)return;const P=TM[c.t][c.pi];P.x=c.lx;P.z=c.lz;P.mv=0;S.cine=null;
   if(c.t===0){look.yaw=Math.atan2(ball.x-P.x,ball.z-P.z);look.pitch=-.05;}}
-function rollPose(c,T){const q=rollRaw(T),hp=k=>{const h=k.h;if(h==='s')return[c.sx,c.sz];if(h==='l')return[c.lx,c.lz];if(h==='a')return[c.hx-c.dx*.25,c.hz-c.dz*.25];return[lerp(c.sx,c.hx,h),lerp(c.sz,c.hz,h)];};
+function rollPose(c,T){if(c.mc&&MOCAP)return mocapPose(c,T);const q=rollRaw(T),hp=k=>{const h=k.h;if(h==='s')return[c.sx,c.sz];if(h==='l')return[c.lx,c.lz];if(h==='a')return[c.hx-c.dx*.25,c.hz-c.dz*.25];return[lerp(c.sx,c.hx,h),lerp(c.sz,c.hz,h)];};
   const ya=q.a.hy||c.hy,yb=q.b.hy||c.hy,pa=hp(q.a),pb=hp(q.b);
   q.hip=[lerp(pa[0],pb[0],q.u),lerp(ya,yb,q.u),lerp(pa[1],pb[1],q.u)];q.A=torsoAx(q.th,q.ps);return q;}
-function drawRoll(p,col,c){const q=rollPose(c,c.T),A=q.A,h=q.hip,W=v=>{const m=m2w(c.dx,c.dz,locM(A,v));return m;};
+function drawRoll(p,col,c){if(c.mc&&MOCAP){drawMocap(mocapPose(c,c.T).J,col);return;}const q=rollPose(c,c.T),A=q.A,h=q.hip,W=v=>{const m=m2w(c.dx,c.dz,locM(A,v));return m;};
   const at=(o,v,k)=>[o[0]+v[0]*k,o[1]+v[1]*k,o[2]+v[2]*k],P=v=>at(h,W(v),1);
   const skin='#c68b59',sock='#f2f2f2',shoe='#e9e9e9';ctx.lineCap='round';
   const leg=sd=>{const hp=P([sd*.11,0,0]),th=W(sd<0?q.Lt:q.Rt),sh=W(sd<0?q.Ls:q.Rs),kn=at(hp,th,.46),an=at(kn,sh,.46),toe=at(an,W([0,0,1]),.13);
@@ -818,6 +846,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   requestAnimationFrame(loop);}
 {let emb=false;try{emb=window.parent&&window.parent!==window;}catch(e){emb=true;}
   if(emb){const back=()=>{leaveOnline();try{window.parent.postMessage({takraw:'close'},'*');}catch(e){}};['backApp','backApp2'].forEach(id=>{const b=$(id);if(b&&b.style){b.style.display='block';b.onclick=back;}});}}
+loadMocap();addEventListener('pageshow',loadMocap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMocap();});addEventListener('storage',loadMocap);
 ball.held=TM[0][1];
 placeJoy();
 requestAnimationFrame(loop);
