@@ -81,6 +81,18 @@ button.pri{background:#ffd23f;color:#1a1200}
         <button id="refLen" disabled title="Guna panjang tulang dari frame ini">📏 PANJANG IKUT FRAME INI</button>
       </div>
       <div class="row">
+        <span class="st" style="min-width:96px">📐 Saiz rangka</span>
+        <input type="range" id="scl" min="0.5" max="1.6" step="0.01" value="1" disabled>
+        <span class="st" id="sclV" style="min-width:44px">100%</span>
+        <select id="sclMode"><option value="all">Semua frame</option><option value="frame">Frame ini</option></select>
+      </div>
+      <div class="row">
+        <span class="st" style="min-width:96px">🦴 Panjang tulang</span>
+        <input type="range" id="bl" min="0.5" max="1.6" step="0.01" value="1" disabled>
+        <span class="st" id="blV" style="min-width:44px">100%</span>
+        <label class="btn" style="font-weight:700;min-height:40px"><input type="checkbox" id="blSym" checked style="display:inline;width:18px;height:18px"> Kiri+kanan</label>
+      </div>
+      <div class="row">
         <button id="copyPrev" disabled>⧉ SALIN POSE SEBELUM</button>
         <button id="rstF" disabled>↺ RESET FRAME</button>
         <button id="rstAll" disabled>🗑 RESET SEMUA EDIT</button>
@@ -128,6 +140,7 @@ button.pri{background:#ffd23f;color:#1a1200}
           <li><b>Bahu</b> — condongkan seluruh badan atas. <b>Pinggul</b> — alih seluruh pemain.</li>
         </ul></li>
       <li>Frame diedit jadi <b style="color:#5aa9ff">keyframe</b> (garis biru). Pembetulan merebak lembut ke frame berdekatan dan diisi lancar antara keyframe.</li>
+      <li><b>📐 Saiz rangka</b> — besar/kecilkan rangka supaya sama dengan badan dalam video (semua frame atau frame ini sahaja). <b>🦴 Panjang tulang</b> — pilih titik (contoh tangan) dan laraskan panjang tulangnya; kekal sama di semua frame.</li>
       <li><b>⇄ DEPAN / BELAKANG</b> — kalau tulang sepatutnya ke arah kamera tapi AI letak ke belakang (semak di pratonton 3D).</li>
       <li>Tanda <b>⚽ SENTUH BOLA</b>, potong <b>MULA</b> &amp; <b>TAMAT</b>, kemudian <b>SIMPAN KE GAME</b>. <a href="./">Buka Takraw FPV →</a></li>
       <li>Tiada internet / AI gagal? <b>✋ MANUAL</b> mula dari pemain berdiri dan awak susun sendiri.</li>
@@ -154,7 +167,7 @@ const UPPER=new Set();{const up=new Set([34]);FK.forEach(([p,c],k)=>{if(up.has(p
 const CHAIN={15:[11,13,15],16:[12,14,16],27:[23,25,27],28:[24,26,28]},MIDC={13:[11,13,15],14:[12,14,16],25:[23,25,27],26:[24,26,28]};
 const vid=$('vid'),ov=$('ov'),oc=ov.getContext('2d'),v3=$('view3d'),c3=v3.getContext('2d');
 let raw=[],base=[],KF=new Map(),manual=false,P=null,cur=0,A=0,B=0,Cn=0,kick='R',playing=false,landmarker=null,modelName='',editOn=false,sel=-1;
-let L=FK.map(()=>.2),sRef=500,gScale=1;
+let L=FK.map(()=>.2),Lorig=L.slice(),Lfac=FK.map(()=>1),gS=1,sRef=500,gScale=1;
 const status=t=>{$('status').textContent=t;};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const VW=()=>vid.videoWidth||1080,VH=()=>vid.videoHeight||1920;
@@ -202,8 +215,8 @@ function afterAI(){const got=raw.filter(Boolean).length;
 function pos35(w){const p=w.map(v=>v.slice());p[ROOT]=mid(w[23],w[24]);p[NECK]=mid(w[11],w[12]);return p;}
 const dirsOf=p=>FK.map(([a,b])=>norm(sub(p[b],p[a])));
 function fkPos(d){const p=new Array(35);p[ROOT]=[0,0,0];FK.forEach(([a,b],k)=>{p[b]=add(p[a],mul(d[k],L[k]));});return p;}
-function setRefLen(i){const r=raw[i];if(!r)return false;const p=pos35(r.w);L=FK.map(([a,b])=>Math.max(.015,len(sub(p[b],p[a]))));
-  const leg=(L[BI[25]]+L[BI[27]]+L[BI[26]]+L[BI[28]])/2;gScale=.92/(leg||.85);return true;}
+function setRefLen(i){const r=raw[i];if(!r)return false;const p=pos35(r.w);Lorig=FK.map(([a,b])=>Math.max(.015,len(sub(p[b],p[a]))));Lfac=FK.map(()=>1);applyLen();return true;}
+function applyLen(){L=Lorig.map((v,k)=>v*Lfac[k]);const leg=(L[BI[25]]+L[BI[27]]+L[BI[26]]+L[BI[28]])/2;gScale=.92/(leg||.85);}
 // padan skala & kedudukan imej (kamera ortografik lemah): piksel = o + s·(x,y)
 function fitSO(J,n){const id=HANDLES.filter(j=>n[j][2]>.5),use=id.length>=4?id:HANDLES;let wx=0,wy=0,nx=0,ny=0;
   for(const j of use){wx+=J[j][0];wy+=J[j][1];nx+=n[j][0]*VW();ny+=n[j][1]*VH();}const m=use.length;wx/=m;wy/=m;nx/=m;ny/=m;
@@ -220,21 +233,21 @@ function prepBase(){const N=raw.length;base=new Array(N);
     const t=(i-a)/(b-a);base[i]={d:ba.d.map((v,k)=>norm(add(mul(v,1-t),mul(bb.d[k],t)))),s:ba.s+(bb.s-ba.s)*t,o:[ba.o[0]+(bb.o[0]-ba.o[0])*t,ba.o[1]+(bb.o[1]-ba.o[1])*t]};}
   const ss=base.map(b=>b.s).sort((x,y)=>x-y);sRef=ss[ss.length>>1]||500;}
 $('manual').onclick=()=>{const N=Math.max(2,Math.floor(vid.duration*FPS)),st=standPose();raw=new Array(N).fill(null);manual=true;KF=new Map();
-  const p=pos35(st.w);L=FK.map(([a,b])=>Math.max(.015,len(sub(p[b],p[a]))));gScale=.92/((L[BI[25]]+L[BI[27]]+L[BI[26]]+L[BI[28]])/2);
+  const p=pos35(st.w);Lorig=FK.map(([a,b])=>Math.max(.015,len(sub(p[b],p[a]))));Lfac=FK.map(()=>1);gS=1;applyLen();
   const d=dirsOf(p);base=Array.from({length:N},()=>({d:d.map(v=>v.slice()),s:st.s,o:st.o.slice()}));sRef=st.s;
   A=0;B=N-1;Cn=Math.round(N*.4);$('vD').textContent='Manual';build(false);setEdit(true);
   status('Mod manual: seret titik ikut badan dalam video. Buat keyframe setiap 3–6 frame.');};
 $('refLen').onclick=()=>{if(manual||!setRefLen(cur)){status('Frame ini tiada data AI.');return;}prepBase();
-  for(const[i,k]of KF)setKey(i,{d:k.d,o:k.o,s:base[i].s});build(false);status('Panjang tulang kini ikut frame '+cur+'.');};
+  for(const[i,k]of KF)setKey(i,{d:k.d,o:k.o,s:base[i].s*gS*(k.dS||1)});build(false);status('Panjang tulang kini ikut frame '+cur+'.');};
 
 // ---------- Keyframe: simpan putaran setiap tulang berbanding AI ----------
 const keys=()=>[...KF.keys()].sort((a,b)=>a-b);
-function setKey(i,E){const b=base[i];KF.set(i,{d:E.d.map(v=>v.slice()),o:E.o.slice(),D:E.d.map((v,k)=>qFromTo(b.d[k],v)),dO:[E.o[0]-b.o[0],E.o[1]-b.o[1]]});}
-function eff(i){const b=base[i];if(!b)return null;if(KF.has(i)){const k=KF.get(i);return{d:k.d,o:k.o,s:b.s};}
-  const K=keys();if(!K.length)return b;let a=null,c=null;for(const k of K){if(k<i)a=k;else if(k>i&&c===null)c=k;}
-  let qs,dO;if(a!==null&&c!==null){const t=(i-a)/(c-a),KA=KF.get(a),KC=KF.get(c);qs=KA.D.map((q,k)=>qLerp(q,KC.D[k],t));dO=[KA.dO[0]+(KC.dO[0]-KA.dO[0])*t,KA.dO[1]+(KC.dO[1]-KA.dO[1])*t];}
-  else{const k=a!==null?a:c,KK=KF.get(k),f=manual?1:clamp(1-Math.abs(i-k)/12,0,1);qs=KK.D.map(q=>qLerp(QI,q,f));dO=[KK.dO[0]*f,KK.dO[1]*f];}
-  return{d:b.d.map((v,k)=>qRot(qs[k],v)),o:[b.o[0]+dO[0],b.o[1]+dO[1]],s:b.s};}
+function setKey(i,E){const b=base[i];KF.set(i,{d:E.d.map(v=>v.slice()),o:E.o.slice(),D:E.d.map((v,k)=>qFromTo(b.d[k],v)),dO:[E.o[0]-b.o[0],E.o[1]-b.o[1]],dS:E.s/(b.s*gS)});}
+function eff(i){const b=base[i];if(!b)return null;if(KF.has(i)){const k=KF.get(i);return{d:k.d,o:k.o,s:b.s*gS*(k.dS||1)};}
+  const K=keys();if(!K.length)return{d:b.d,o:b.o,s:b.s*gS};let a=null,c=null;for(const k of K){if(k<i)a=k;else if(k>i&&c===null)c=k;}
+  let qs,dO,dS;if(a!==null&&c!==null){const t=(i-a)/(c-a),KA=KF.get(a),KC=KF.get(c);qs=KA.D.map((q,k)=>qLerp(q,KC.D[k],t));dO=[KA.dO[0]+(KC.dO[0]-KA.dO[0])*t,KA.dO[1]+(KC.dO[1]-KA.dO[1])*t];dS=(KA.dS||1)+((KC.dS||1)-(KA.dS||1))*t;}
+  else{const k=a!==null?a:c,KK=KF.get(k),f=manual?1:clamp(1-Math.abs(i-k)/12,0,1);qs=KK.D.map(q=>qLerp(QI,q,f));dO=[KK.dO[0]*f,KK.dO[1]*f];dS=1+((KK.dS||1)-1)*f;}
+  return{d:b.d.map((v,k)=>qRot(qs[k],v)),o:[b.o[0]+dO[0],b.o[1]+dO[1]],s:b.s*gS*dS};}
 const pix=(E,p)=>[E.o[0]+E.s*p[0],E.o[1]+E.s*p[1]];
 
 // ---------- Tukar ke koordinat game ----------
@@ -249,13 +262,13 @@ function build(autoMarks){if(!base.length)return;const N=base.length,sg=$('mir')
   const gy=Math.min(...first.map(f=>Math.min(...feet.map(j=>f[j][1]))));for(const f of Q)for(const p of f)p[1]-=gy-.03;
   P=Q;
   if(autoMarks){let best=A,bv=-1e9;for(let i=A;i<=B;i++){const v=Math.max(P[i][31][1],P[i][32][1]);if(v>bv){bv=v;best=i;}}Cn=best;}
-  autoKick();$('scrub').max=N-1;['play','scrub','setA','setB','setC','save','exp','edit','fPrev','fNext','kPrev','kNext','copyPrev','rstF','rstAll','refLen'].forEach(id=>$(id).disabled=false);
+  autoKick();$('scrub').max=N-1;['play','scrub','setA','setB','setC','save','exp','edit','fPrev','fNext','kPrev','kNext','copyPrev','rstF','rstAll','refLen','scl'].forEach(id=>$(id).disabled=false);syncScale();
   marks();draw3d();drawOverlay();}
 function autoKick(){const m=$('kick').value;if(m!=='auto')kick=m;else if(P&&P[Cn])kick=P[Cn][32][1]>=P[Cn][31][1]?'R':'L';$('vK').textContent=kick==='R'?'Kanan':'Kiri';}
 function marks(){$('vA').textContent=A;$('vB').textContent=B;$('vC').textContent=Cn;const N=Math.max(1,(base.length||raw.length)-1),tl=$('tl');
   tl.innerHTML=keys().map(i=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:#5aa9ff;opacity:.85;height:14px;top:4px"></i>').join('')+
     [[A,'#39c48a'],[Cn,'#ffd23f'],[B,'#ff6b6b']].map(([i,c])=>'<i style="left:calc('+(i/N*100)+'% - 1px);background:'+c+'"></i>').join('');
-  $('kInfo').textContent='Keyframe: '+KF.size+(KF.has(cur)?' · frame ini KEYFRAME':'');$('flip').disabled=!(sel>=0&&base.length);}
+  $('kInfo').textContent='Keyframe: '+KF.size+(KF.has(cur)?' · frame ini KEYFRAME':'');$('flip').disabled=!(sel>=0&&base.length);syncBone();}
 ['mir','smooth'].forEach(id=>$(id).onchange=()=>build(false));
 $('kick').onchange=()=>autoKick();
 $('setA').onclick=()=>{A=Math.min(cur,Cn);build(false);};
@@ -263,7 +276,7 @@ $('setB').onclick=()=>{B=Math.max(cur,Cn);marks();};
 $('setC').onclick=()=>{Cn=clamp(cur,A,B);autoKick();marks();draw3d();};
 
 // ---------- Navigasi ----------
-async function goFrame(i){const N=base.length||raw.length;if(!N)return;cur=clamp(i,0,N-1);$('scrub').value=cur;marks();draw3d();drawOverlay();
+async function goFrame(i){const N=base.length||raw.length;if(!N)return;cur=clamp(i,0,N-1);$('scrub').value=cur;marks();syncScale();draw3d();drawOverlay();
   if(vid.src){await seek(cur/FPS+.001);drawOverlay();}}
 $('scrub').oninput=e=>goFrame(+e.target.value);
 $('fPrev').onclick=()=>goFrame(cur-1);$('fNext').onclick=()=>goFrame(cur+1);
@@ -310,9 +323,22 @@ const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;build(false);
 ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
 $('flip').onclick=()=>{if(sel<0||!base[cur])return;const E=eff(cur),c={d:E.d.map(v=>v.slice()),o:E.o.slice(),s:E.s},ks=MIDC[sel]?[BI[sel]]:[BI[sel]].filter(k=>k!==undefined);
   for(const k of ks){if(k===undefined)continue;c.d[k]=[c.d[k][0],c.d[k][1],-c.d[k][2]];}setKey(cur,c);build(false);status('Tulang '+NAMES[sel]+' ditukar depan/belakang — semak pratonton 3D.');};
-$('copyPrev').onclick=()=>{if(cur<1||!base[cur-1])return;const pe=eff(cur-1);setKey(cur,{d:pe.d,o:pe.o,s:base[cur].s});build(false);status('Pose frame '+(cur-1)+' disalin.');};
+$('copyPrev').onclick=()=>{if(cur<1||!base[cur-1])return;const pe=eff(cur-1);setKey(cur,{d:pe.d,o:pe.o,s:pe.s});build(false);status('Pose frame '+(cur-1)+' disalin.');};
 $('rstF').onclick=()=>{KF.delete(cur);build(false);};
 $('rstAll').onclick=()=>{if(!KF.size)return;KF=new Map();build(false);status('Semua edit dibuang — kembali kepada hasil AI.');};
+
+// ---------- Saiz rangka & panjang tulang ----------
+function syncScale(){if(!base.length)return;const v=$('sclMode').value==='all'?gS:(KF.has(cur)?(KF.get(cur).dS||1):1);$('scl').value=v;$('sclV').textContent=Math.round(v*100)+'%';}
+$('sclMode').onchange=syncScale;
+$('scl').oninput=e=>{if(!base.length)return;const v=+e.target.value;$('sclV').textContent=Math.round(v*100)+'%';
+  if($('sclMode').value==='all'){gS=v;}else{const E=eff(cur);setKey(cur,{d:E.d,o:E.o,s:base[cur].s*gS*v});marks();}drawOverlay();};
+$('scl').onchange=()=>build(false);
+const mirJ=c=>c>=11&&c<=32?(c%2?c+1:c-1):-1;
+function syncBone(){const k=sel>=0?BI[sel]:undefined,ok=k!==undefined&&base.length;$('bl').disabled=!ok;if(!ok){$('blV').textContent='-';return;}
+  $('bl').value=Lfac[k];$('blV').textContent=Math.round(Lfac[k]*100)+'%';}
+$('bl').oninput=e=>{const k=BI[sel];if(k===undefined)return;const v=+e.target.value;Lfac[k]=v;
+  if($('blSym').checked){const m=mirJ(sel);if(m>=0&&BI[m]!==undefined)Lfac[BI[m]]=v;}applyLen();$('blV').textContent=Math.round(v*100)+'%';drawOverlay();};
+$('bl').onchange=()=>build(false);
 
 // ---------- Paparan ----------
 function drawOverlay(){const W=ov.width=ov.clientWidth*devicePixelRatio,H=ov.height=ov.clientHeight*devicePixelRatio;oc.clearRect(0,0,W,H);
