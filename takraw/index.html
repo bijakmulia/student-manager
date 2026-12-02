@@ -141,6 +141,7 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
         <li><b>Titik sentuhan:</b> Tanda (+) di tengah skrin = kaki anda. Kena tengah bola = paling laju &amp; tepat. Kena <b>sisi kanan</b> bola → bola ke <b>kiri</b>; sisi kiri → ke kanan. Kena <b>bawah</b> bola → tinggi/jauh (boleh keluar). Kena <b>atas</b> bola → rendah (boleh kena jaring).</li>
         <li><b>Pilih saat akhir:</b> Butang lengkung keliling joystick: <b>PASS</b> (oren), <b>SET</b> (kuning), <b>SPIKE</b> (merah). Tekan terus = sepak dengan pilihan tu. Sentuhan 1: PASS ke setter, SET ke diri sendiri, SPIKE = tanduk terus ke lawan (perlahan). Sentuhan 2: SET ke penyerang atau SPIKE. Sentuhan 3: SPIKE sahaja. Lepas jari / butang besar = pilihan biasa (bingkai putih). Komputer: 1 / 2 / 3.</li>
         <li><b>Fokus:</b> Cincin di sekeliling (+) penuh bila anda jejak bola dengan stabil. Fokus tinggi = sepakan lebih kuat.</li>
+        <li><b>Roll spike:</b> Setiap SPIKE dimainkan sebagai roll spike 3 saat dengan kamera orang ketiga. Dalam 3 saat itu bola bergerak perlahan dan pasukan lawan boleh nampak tempat bola akan jatuh dan bergerak ke situ.</li>
         <li><b>Penunjuk tapak:</b> Bila bola datang, bulatan menyala di lantai tunjuk tempat berdiri (hijau = dah sampai, merah = bola akan keluar). Anak panah bawah skrin tunjuk arah. Pemain bergerak sedikit sendiri ke situ dan joystick dibantu ke arahnya.</li>
         <li><b>Bertahan:</b> Gelanggang dibahagi 3 zon: belakang = TEKONG, depan kiri = APIT KIRI, depan kanan = APIT KANAN. Bila bola datang, game auto pilih pemain ikut zon tempat bola akan jatuh. Awak cuma gerak (joystick / WASD) dan jejak bola.</li>
         <li><b>Online:</b> Setiap pemain kawal regu sendiri. Masa perlahan berlaku serentak di kedua-dua skrin bila bola dekat mana-mana pemain. Guna link GitHub (bukan dalam app Claude).</li>
@@ -290,7 +291,7 @@ function updateHUD(){
   $('role').textContent='Anda: '+me().role;
   $('kick').textContent=S.phase==='serveReady'&&S.serveTeam===0?'LAMBUNG':S.toss===0?'SERVIS':(['PASS','SET','SPIKE'][n]||'SEPAK');
   const showCh=S.phase==='play'&&S.toss<0&&ball.live&&n<3&&(ball.z<0||ball.vz<0)&&!(S.servePhase&&S.lastTeam===0)&&S.lastTeam!==-1,o=OPTS[Math.min(2,n)];
-  const arc=$('arc');arc.classList.toggle('show',S.phase==='play'||S.phase==='serveReady');
+  const arc=$('arc'),myCine=!!(S.cine&&S.cine.t===0);arc.classList.toggle('show',(S.phase==='play'||S.phase==='serveReady')&&!myCine);$('kick').style.visibility=myCine?'hidden':'visible';$('touch').style.visibility=$('role').style.visibility=myCine?'hidden':'visible';
   if(arc.querySelectorAll)arc.querySelectorAll('g').forEach(g=>{const ty=g.getAttribute('data-ty');g.classList.toggle('off',!showCh||!o.includes(ty));g.classList.toggle('def',showCh&&ty===DEF[Math.min(2,n)]);});
   const sb=(k,v)=>{const e=document.getElementById('sub-'+k);if(e)e.textContent=v;};sb('pass','ke setter');sb('set',n===0?'ke diri':'ke penyerang');sb('spike',n===0?'tanduk':'rejam');
 }
@@ -309,7 +310,7 @@ function startMatch(){Dp=mkDp(S.diff);
   $('menu').style.display='none';$('overOv').style.display='none';$('lobby').style.display='none';setupPoint();}
 function setupPoint(){
   for(const t of TM)for(const p of t){p.x=p.tx=p.sx=p.hx;p.z=p.tz=p.sz=p.hz;p.kickT=0;p.mv=0;}
-  S.touches=[0,0];S.lastTeam=-1;S.aiPlan=null;S.toss=-1;S.servePhase=false;S.netHit=false;S.lastShot='';S.track=.3;S.snap=0;S.ctrl=[0,0];
+  S.cine=null;S.touches=[0,0];S.lastTeam=-1;S.aiPlan=null;S.toss=-1;S.servePhase=false;S.netHit=false;S.lastShot='';S.track=.3;S.snap=0;S.ctrl=[0,0];
   const tot=S.score[0]+S.score[1];S.serveTeam=(S.setStarter+Math.floor(tot/3))%2;look.yaw=0;look.pitch=-.04;
   ball.live=false;ball.vx=ball.vy=ball.vz=0;ball.held=TM[S.serveTeam][1];S.phase='serveReady';S.timer=1.8;
   for(const p of[0,1])say(p,S.serveTeam===p?'SERVIS ANDA':(S.mode==='ai'?'LAWAN SERVIS':'KAWAN SERVIS'),S.serveTeam===p?'#ffd23f':'#5aa9ff',1300);
@@ -368,14 +369,14 @@ function aiExec(pl){const p=opp[pl.pi],b=ball;if(!b.live||b.z<0)return;p.kickT=.
     if(Math.random()<Dp.aiErr*.6){setV(arcTo(b,{x:rnd(-4,4),y:.5,z:rnd(.5,7)},rnd(2.5,4.5)));fb('Lawan tersasar!','#5aa9ff');return;}
     const to={x:tg.hx+rnd(-.3,.3),y:1.4,z:tg.hz+rnd(-.2,.2)},v=arcTo(b,to,rnd(3.2,3.8));setV(v);tg.tx=to.x;tg.tz=to.z+.35;S.aiPlan={pi:ti,t:v.T,type:'set'};}
   else if(n===1){const ti=pl.pi===2?1:2,tg=opp[ti],to={x:tg.hx*.75+rnd(-.25,.25),y:2.25,z:rnd(.55,.85)},v=arcTo(b,to,rnd(3,3.4));setV(v);tg.tx=to.x;tg.tz=to.z+.3;S.aiPlan={pi:ti,t:v.T,type:'kill'};}
-  else{p.jumpT=.001;aiDriveToMe(Dp.aiKill,Dp.aiErr,true);S.lastShot='kill';}}
+  else{aiDriveToMe(Dp.aiKill,Dp.aiErr,true);S.lastShot='kill';startCine(1,pl.pi);}}
 
 // ===== Logik sentuhan (generik ikut pasukan) =====
 function canTouch(t){if(S.phase!=='play'||!ball.live)return false;if(S.toss>=0)return S.toss===t&&S.ctrl[t]===0;
   return S.touches[t]<3&&ball.z*sg(t)<.4&&!(S.servePhase&&S.lastTeam===t);}
 function inReachT(t,slack){if(!canTouch(t))return false;const p=TM[t][S.ctrl[t]],b=ball,dh=Math.hypot(b.x-p.x,b.z-p.z);return dh<=1.3+slack&&b.y<=2.85&&b.y>=.1&&b.z*sg(t)<=.4+slack;}
 const inReach=()=>inReachT(0,0);
-function locked(t){return(S.phase==='serveReady'&&S.serveTeam===t&&S.ctrl[t]===0)||S.toss===t;}
+function locked(t){return(S.phase==='serveReady'&&S.serveTeam===t&&S.ctrl[t]===0)||S.toss===t||!!(S.cine&&S.cine.t===t);}
 function setCtrl(t,i){if(i===S.ctrl[t])return;S.ctrl[t]=i;if(t===0){S.snap=.35;S.track=Math.max(.2,S.track*.5);}updateHUD();}
 const ZONE_Z=-3.2;
 function zoneOf(t,x,z){const s=sg(t);return z*s<ZONE_Z?0:(x*s<0?1:2);}
@@ -408,6 +409,7 @@ function doKick(t,ox,oy,trk,slack,ty){
     apply({vx:Sp*Math.cos(th)*Math.sin(yaw),vy:Sp*Math.sin(th),vz:Sp*Math.cos(th)*Math.cos(yaw)},-Sp*1.6);
     if(type==='serve'){S.toss=-1;S.servePhase=true;}S.touches[t]=3;
     if(human(1-t))autoPick(1-t);
+    if(type==='kill')startCine(t,S.ctrl[t]);
   } else if(type==='self'){
     const to={x:bx*.92+(-ox*.9)+rnd(-1,1)*nz*.6,y:1.6,z:Math.min(-.5,bz+.45)+(-oy*.6)+rnd(-1,1)*nz*.5};
     apply(arcTo(B,to,clamp(3.1+oy*1.2,b.y+.5,5)),-5);S.touches[t]++;S.servePhase=false;
@@ -535,7 +537,8 @@ const r3=v=>Math.round(v*1000)/1000;
 function sendSnap(force){if(S.mode!=='host')return;const now=performance.now();if(!force&&now-lastSnap<33)return;lastSnap=now;
   netSend({t:'s',b:[ball.x,ball.y,ball.z,ball.vx,ball.vy,ball.vz,ball.a1,ball.a2].map(r3).concat([ball.live?1:0,ball.held?(TM[0].includes(ball.held)?0:1):-1]),
     p:[...TM[0],...TM[1]].map(q=>[r3(q.x),r3(q.z),r3(q.face),r3(q.kickT),r3(q.jumpT),r3(q.mv),r3(q.run),r3(q.ready||0)]),
-    s:[S.phase,S.score,S.sets,S.set,S.serveTeam,S.touches,S.lastTeam,S.toss,S.ctrl,r3(S.tsc),S.servePhase?1:0,S.stats],ev:evq.splice(0)});}
+    s:[S.phase,S.score,S.sets,S.set,S.serveTeam,S.touches,S.lastTeam,S.toss,S.ctrl,r3(S.tsc),S.servePhase?1:0,S.stats],
+    c:S.cine?[S.cine.t,S.cine.pi,S.cine.T,S.cine.sx,S.cine.sz,S.cine.hx,S.cine.hy,S.cine.hz,S.cine.lx,S.cine.lz,S.cine.dx,S.cine.dz,S.cine.k].map((v,i)=>i<2?v:r3(v)):0,ev:evq.splice(0)});}
 // Tetamu: pandangan dicerminkan supaya pasukan sendiri sentiasa TM[0] di z<0
 function applySnap(d){const fl=x=>x<0?x:1-x,sw=a=>[a[1],a[0]],b=d.b;
   ball.x=-b[0];ball.y=b[1];ball.z=-b[2];ball.vx=-b[3];ball.vy=b[4];ball.vz=-b[5];ball.a1=b[6];ball.a2=b[7];ball.live=!!b[8];ball.held=b[9]<0?null:TM[fl(b[9])][1];
@@ -543,6 +546,9 @@ function applySnap(d){const fl=x=>x<0?x:1-x,sw=a=>[a[1],a[0]],b=d.b;
   S.phase=s[0];S.score=sw(s[1]);S.sets=sw(s[2]);S.set=s[3];S.serveTeam=fl(s[4]);S.touches=sw(s[5]);S.lastTeam=fl(s[6]);S.toss=fl(s[7]);S.ctrl=sw(s[8]);S.tsc=s[9];S.servePhase=!!s[10];S.stats=sw(s[11]);
   d.p.forEach((q,i)=>{const p=i<3?TM[1][i]:TM[0][i-3];p.sx=-q[0];p.sz=-q[1];p.face=q[2]+Math.PI;p.kickT=q[3];p.jumpT=q[4];p.mv=q[5];p.run=q[6];p.ready=q[7]||0;
     if(p===me()){const e=Math.hypot(p.x-p.sx,p.z-p.sz);if(e>.8||locked(0)){p.x=p.sx;p.z=p.sz;}}});
+  {const wasMine=S.cine&&S.cine.t===0;
+   if(d.c){const c=d.c,t=fl(c[0]);S.cine={t,pi:c[1],T:c[2],sx:-c[3],sz:-c[4],hx:-c[5],hy:c[6],hz:-c[7],lx:-c[8],lz:-c[9],dx:-c[10],dz:-c[11],k:c[12]};}
+   else if(S.cine){const c=S.cine;if(c.t===0){look.yaw=Math.atan2(ball.x-me().x,ball.z-me().z);look.pitch=-.05;}S.cine=null;}}
   if(S.ctrl[0]!==prevCtrl){S.snap=.35;S.track=Math.max(.2,S.track*.5);}
   if(S.phase==='serveReady'&&prevPhase!=='serveReady'){look.yaw=0;look.pitch=-.04;S.track=.3;for(const t of TM)for(const p of t){p.x=p.sx;p.z=p.sz;}}
   if(S.phase==='over'&&prevPhase!=='over')showOver();
@@ -592,6 +598,38 @@ function localCam(dt){
     S.track=clamp(S.track+(a<ar?dt*(hold?1.9:1.4):-dt*(hold?.6:.9)),0,1);}}
 function localTimers(dt){S.kickCD-=dt;if(S.legT>0){S.legT+=dt;if(S.legT>.25)S.legT=0;}if(S.jumpT>0){S.jumpT+=dt;if(S.jumpT>.5)S.jumpT=0;}const rd=inReach();$('kick').classList.toggle('ready',rd);$('arc').classList.toggle('ready',rd);}
 
+// ===== Sinematik ROLL SPIKE (3 saat) =====
+// 0–0.75s: pemain lompat & berpusing, bola beku di titik sentuh; 0.75–3s: bola bergerak perlahan.
+// Pasukan bertahan (manusia) bergerak pada kelajuan biasa sepanjang 3 saat -> sempat ke tempat bola.
+const CINE_T=3,CINE_HIT=.75;
+function startCine(t,pi){const b=ball,P=TM[t][pi],hv=Math.hypot(b.vx,b.vz)||1,dx=b.vx/hv,dz=b.vz/hv,s=sg(t);
+  const hx=b.x-dx*.13,hy=Math.max(1,b.y-.95),hz=b.z-dz*.13;
+  let lx=hx-dx*.35,lz=hz-dz*.35;lx=clamp(lx,-4.6,4.6);lz=clamp(lz*s,-9,-.3)*s;
+  const T=timeToH(.9);const k=T?Math.max(.04,T*.85/(CINE_T-CINE_HIT)):.3;
+  S.cine={t,pi,T:0,sx:P.x,sz:P.z,hx,hy,hz,lx,lz,dx,dz,k};
+  if(human(1-t))say(1-t,'REJAM! CEPAT KE TEMPAT BOLA!','#ff4d4d',1800);}
+function cineEnd(){const c=S.cine;if(!c)return;const P=TM[c.t][c.pi];P.x=c.lx;P.z=c.lz;P.mv=0;S.cine=null;
+  if(c.t===0){look.yaw=Math.atan2(ball.x-P.x,ball.z-P.z);look.pitch=-.05;}}
+const sm=u=>u*u*(3-2*u);
+function rollPose(c,T){const P0=[c.sx,.82,c.sz],Pc=[c.hx,c.hy,c.hz],Pm=[c.hx-c.dx*.25,Math.max(1,c.hy-.2),c.hz-c.dz*.25],Pl=[c.lx,.55,c.lz],Pr=[c.lx,.7,c.lz],Ps=[c.lx,.92,c.lz];
+  const P1=[lerp(P0[0],Pc[0],.45),lerp(.82,c.hy,.6),lerp(P0[2],Pc[2],.45)];
+  const K=[[0,P0,0,0],[.3,P1,45,10],[CINE_HIT,Pc,135,30],[1.4,Pm,250,10],[1.9,Pl,330,-10],[2.4,Pr,360,0],[3,Ps,360,0]];
+  T=clamp(T,0,3);let i=0;while(i<K.length-2&&T>K[i+1][0])i++;const a=K[i],b=K[i+1],u=sm(clamp((T-a[0])/(b[0]-a[0]),0,1));
+  return{hip:[lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u),lerp(a[1][2],b[1][2],u)],th:lerp(a[2],b[2],u)*Math.PI/180,kx:lerp(a[3],b[3],u)*Math.PI/180};}
+function drawRoll(p,col,c){const q=rollPose(c,c.T),h=q.hip,ct=Math.cos(q.th),st=Math.sin(q.th),fx=-c.dz,fz=c.dx;
+  const W=(a,b,cc)=>{const a2=a*ct-b*st,b2=a*st+b*ct;return[h[0]+c.dx*a2+fx*cc,h[1]+b2,h[2]+c.dz*a2+fz*cc];};
+  const leg=(side,ex)=>{const hx=side*.11,ce=Math.cos(ex),se=Math.sin(ex),rot=(a,b)=>[hx+(a-hx)*ce-b*se,(a-hx)*se+b*ce];
+    const kn=rot(side*.13,-.46),ft=rot(side*.14,-.9);return[W(hx,0,0),W(kn[0],kn[1],.08),W(ft[0],ft[1],0)];};
+  const L=leg(-1,-q.kx*.6),Rg=leg(1,q.kx),skin='#c68b59';ctx.lineCap='round';
+  line3(L[1],L[2],.09,skin);line3(L[0],L[1],.13,col.short);line3(Rg[1],Rg[2],.09,skin);line3(Rg[0],Rg[1],.13,col.short);
+  line3(W(0,.03,0),W(0,.44,0),.34,col.shirt);
+  line3(W(-.21,.46,0),W(-.58,.6,.05),.08,skin);line3(W(.21,.46,0),W(.55,.66,-.05),.08,skin);
+  for(const f of[L[2],Rg[2]])line3(f,[f[0]+fx*.1,f[1],f[2]+fz*.1],.09,'#f5f5f5');
+  const hd=W(0,.71,0),cc=tc(hd[0],hd[1],hd[2]);if(cc[2]>NEAR){const s2=ps(cc),r=.115*F/cc[2];ctx.fillStyle=skin;ctx.beginPath();ctx.arc(s2[0],s2[1],r,0,7);ctx.fill();ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(s2[0],s2[1],r*.98,q.th+Math.PI*1.05,q.th+Math.PI*1.95);ctx.fill();}}
+function cineCam(c){const q=rollPose(c,c.T),fx=-c.dz,fz=c.dx,al=lerp(.05,.55,sm(clamp(c.T/CINE_T,0,1))),d=2.6;
+  const cx=lerp(q.hip[0],c.hx,.4),cy=Math.max(1,lerp(q.hip[1],c.hy,.4)),cz=lerp(q.hip[2],c.hz,.4);
+  const px=cx+fx*d*Math.cos(al)+c.dx*d*Math.sin(al),pz=cz+fz*d*Math.cos(al)+c.dz*d*Math.sin(al),py=Math.max(.6,cy*.45+.7);
+  C.x=px;C.y=py;C.z=pz;C.yaw=Math.atan2(cx-px,cz-pz);C.pitch=Math.atan2(cy-py,Math.hypot(cx-px,cz-pz));}
 // Formasi (koordinat pasukan: sendiri di z<0). Indeks: 0 tekong, 1 apit kiri, 2 apit kanan
 const FORM={serve:[[0,-4.25],[-2,-1.1],[2,-1.1]],recv:[[0,-4.9],[-1.75,-2.9],[1.75,-2.9]],def:[[0,-4.4],[-1.8,-2.5],[1.8,-2.5]],own:[[0,-3.6],[-1.7,-1.05],[1.7,-1.05]],wait:[[0,-4.1],[-1.8,-1.5],[1.8,-1.5]]};
 function teamMates(t,dg){const s=sg(t),bz=ball.z*s,vz=ball.vz*s;let f,shift=0;
@@ -608,23 +646,26 @@ function teamMates(t,dg){const s=sg(t),bz=ball.z*s,vz=ball.vz*s;let f,shift=0;
     if(d>.08){const st=Math.min(d,PSPD*.85*dg);q.x+=dx/d*st;q.z+=dz/d*st;q.mv=Math.min(1,d*2);q.run+=dg*12;}else q.mv=Math.max(0,q.mv-dg*5);});}
 function update(dt){S.t+=dt;
   let tgt=1;for(const t of[0,1]){if(!human(t)||!canTouch(t))continue;const p=TM[t][S.ctrl[t]],d=Math.hypot(ball.x-p.x,ball.y-1,ball.z-p.z);if(d<3.4)tgt=Math.min(tgt,Dp.bullet+(1-Dp.bullet)*clamp((d-1.1)/2.3,0,1));}
-  if(S.phase==='point')tgt=1;S.tsc+=(tgt-S.tsc)*Math.min(1,dt*12);
-  const dg=dt*Dp.ts*S.tsc;
+  if(S.phase==='point'||S.cine)tgt=1;S.tsc+=(tgt-S.tsc)*Math.min(1,dt*12);
+  const dg=dt*Dp.ts*S.tsc;let dgB=dg;const dgT=[dg,dg];
+  if(S.cine){const c=S.cine;c.T+=dt;dgB=c.T<CINE_HIT?0:dt*c.k;dgT[c.t]=dgB;dgT[1-c.t]=human(1-c.t)?dt*Dp.ts:dgB;if(c.T>=CINE_T)cineEnd();}
+  S.brate=dgB/Math.max(1e-4,dt);
   if(S.phase==='serveReady'&&!human(S.serveTeam)){S.timer-=dt;if(S.timer<=0)doToss(S.serveTeam);}
   if(S.phase==='point'){S.timer-=dt;if(S.timer<=0){nextPoint();return;}}
-  const p=me(),mv=readMove();if(!locked(0)&&S.phase!=='point')moveWithAssist(0,p,mv.mx,mv.mz,mv.mag,dg);else p.mv=Math.max(0,p.mv-dg*5);
-  if(S.mode==='host'){const q=TM[1][S.ctrl[1]];if(!locked(1)&&S.phase!=='point')moveWithAssist(1,q,-gIn.mx,-gIn.mz,gIn.mag,dg);else q.mv=Math.max(0,q.mv-dg*5);q.face=gIn.yaw+Math.PI;}
-  localCam(dt);p.face=look.yaw;
-  const n=Math.max(1,Math.ceil(Math.hypot(ball.vx,ball.vz)*dg/.15));for(let i=0;i<n;i++)stepBall(dg/n);
-  if(S.mode==='ai'){if(S.aiPlan){S.aiPlan.t-=dg;if(S.aiPlan.t<=0){const pl=S.aiPlan;S.aiPlan=null;aiExec(pl);}}
-    for(const q of opp){const dx=q.tx-q.x,dz=q.tz-q.z,d=Math.hypot(dx,dz);if(d>.05){const st=Math.min(d,Dp.aiSpeed*dg);q.x+=dx/d*st;q.z+=dz/d*st;q.mv=1;q.run+=dg*12;}else q.mv=Math.max(0,q.mv-dg*5);q.face=Math.atan2(ball.x-q.x,ball.z-q.z);}}
-  for(const t of[0,1])if(t===0||S.mode==='host')teamMates(t,dg);
+  const p=me(),mv=readMove();if(!locked(0)&&S.phase!=='point')moveWithAssist(0,p,mv.mx,mv.mz,mv.mag,dgT[0]);else p.mv=Math.max(0,p.mv-dg*5);
+  if(S.mode==='host'){const q=TM[1][S.ctrl[1]];if(!locked(1)&&S.phase!=='point')moveWithAssist(1,q,-gIn.mx,-gIn.mz,gIn.mag,dgT[1]);else q.mv=Math.max(0,q.mv-dg*5);q.face=gIn.yaw+Math.PI;}
+  if(!(S.cine&&S.cine.t===0))localCam(dt);p.face=look.yaw;
+  const n=Math.max(1,Math.ceil(Math.hypot(ball.vx,ball.vz)*dgB/.15));for(let i=0;i<n;i++)stepBall(dgB/n);
+  if(S.mode==='ai'){if(S.aiPlan){S.aiPlan.t-=dgB;if(S.aiPlan.t<=0){const pl=S.aiPlan;S.aiPlan=null;aiExec(pl);}}
+    for(const q of opp){const dx=q.tx-q.x,dz=q.tz-q.z,d=Math.hypot(dx,dz);if(d>.05){const st=Math.min(d,Dp.aiSpeed*dgT[1]);q.x+=dx/d*st;q.z+=dz/d*st;q.mv=1;q.run+=dgT[1]*12;}else q.mv=Math.max(0,q.mv-dg*5);q.face=Math.atan2(ball.x-q.x,ball.z-q.z);}}
+  for(const t of[0,1])if(t===0||S.mode==='host')teamMates(t,dgT[t]);
   for(const t of TM)for(const q of t){if(q.kickT>0){q.kickT+=dt;if(q.kickT>.4)q.kickT=0;}if(q.jumpT>0){q.jumpT+=dt;if(q.jumpT>.55)q.jumpT=0;}}
   localTimers(dt);if((S.t*10|0)%3===0)updateHUD();sendSnap(false);}
-function guestTick(dt){S.t+=dt;const dg=dt*Dp.ts*S.tsc,p=me(),mv=readMove();
-  if(!locked(0)&&(S.phase==='play'||S.phase==='serveReady'))moveWithAssist(0,p,mv.mx,mv.mz,mv.mag,dg);
-  p.face=look.yaw;localCam(dt);
-  if(!ball.held&&ball.live){ball.vy-=G*dg;ball.x+=ball.vx*dg;ball.y=Math.max(R,ball.y+ball.vy*dg);ball.z+=ball.vz*dg;}
+function guestTick(dt){S.t+=dt;const dg=dt*Dp.ts*S.tsc,p=me(),mv=readMove();let dgB=dg,dgM=dg;
+  if(S.cine){const c=S.cine;c.T+=dt;dgB=c.T<CINE_HIT?0:dt*c.k;dgM=c.t===0?0:dt*Dp.ts;if(c.T>=CINE_T+.3)S.cine=null;}
+  if(!locked(0)&&(S.phase==='play'||S.phase==='serveReady'))moveWithAssist(0,p,mv.mx,mv.mz,mv.mag,dgM);
+  p.face=look.yaw;if(!(S.cine&&S.cine.t===0))localCam(dt);
+  if(!ball.held&&ball.live){const dg=dgB;ball.vy-=G*dg;ball.x+=ball.vx*dg;ball.y=Math.max(R,ball.y+ball.vy*dg);ball.z+=ball.vz*dg;}
   for(const t of TM)for(const q of t){if(q===p)continue;q.x+=(q.sx-q.x)*.35;q.z+=(q.sz-q.z)*.35;}
   const now=performance.now();if(now-lastIn>33){lastIn=now;netSend({t:'in',mx:r3(mv.mx),mz:r3(mv.mz),mag:r3(mv.mag),yaw:r3(look.yaw),auto:S.auto});}
   localTimers(dt);}
@@ -724,15 +765,23 @@ function drawHUD(){
 // ===== Render =====
 function render(){
   if(S.phase==='menu'){const t=performance.now()/1000;C.x=Math.sin(t*.15)*1.5;C.y=3.4;C.z=-11;C.yaw=Math.sin(t*.15)*-.12;C.pitch=-.2;}
+  else if(S.cine&&S.cine.t===0)cineCam(S.cine);
   else{const p=me(),jy=S.jumpT>0?Math.sin(Math.PI*S.jumpT/.5)*.55:0;C.x=p.x;C.z=p.z;C.y=EYE+jy+Math.sin(p.run)*.025*p.mv;C.yaw=look.yaw;C.pitch=look.pitch;}
   setCam();drawArena();
   const objs=[];
-  TM[1].forEach(q=>objs.push({d:tc(q.x,1,q.z)[2],z:q.z,f:()=>drawPlayer(q,TEAMC[1])}));
-  TM[0].forEach((q,i)=>{if(i!==S.ctrl[0]||S.phase==='menu')objs.push({d:tc(q.x,1,q.z)[2],z:q.z,f:()=>drawPlayer(q,TEAMC[0],S.phase==='menu'?'':q.role)});});
+  const cn=S.cine,isRoll=(t,i)=>cn&&cn.t===t&&cn.pi===i,camTP=cn&&cn.t===0;
+  const addP=(q,t,i,lab)=>{if(isRoll(t,i)){const h=rollPose(cn,cn.T).hip;objs.push({d:tc(h[0],h[1],h[2])[2],z:h[2],f:()=>drawRoll(q,TEAMC[t],cn)});}else objs.push({d:tc(q.x,1,q.z)[2],z:q.z,f:()=>drawPlayer(q,TEAMC[t],lab)});};
+  TM[1].forEach((q,i)=>addP(q,1,i,''));
+  TM[0].forEach((q,i)=>{if(i!==S.ctrl[0]||S.phase==='menu'||camTP)addP(q,0,i,S.phase==='menu'||camTP?'':q.role);});
   objs.push({d:tc(ball.x,ball.y,ball.z)[2],z:ball.z,f:drawBall});
   objs.filter(o=>o.z>0).sort((a,b)=>b.d-a.d).forEach(o=>o.f());drawNet();objs.filter(o=>o.z<=0).sort((a,b)=>b.d-a.d).forEach(o=>o.f());
-  if(S.phase!=='menu')drawHUD();
+  if(S.phase!=='menu'){if(cn&&cn.t===0)drawCineHUD(cn);else drawHUD();}
 }
+function drawCineHUD(c){const bh=Math.round(Hd*.09);ctx.fillStyle='#000';ctx.fillRect(0,0,Wd,bh);ctx.fillRect(0,Hd-bh,Wd,bh);
+  const a=clamp(c.T/.25,0,1)*clamp((CINE_T-c.T)/.3,0,1);ctx.globalAlpha=a;ctx.textAlign='center';
+  ctx.font='900 '+Math.round(Math.min(26,bh*.62))+'px system-ui';ctx.fillStyle='#ffd23f';ctx.textAlign='left';ctx.fillText('ROLL SPIKE!',16,Hd-bh/2+Math.min(9,bh*.22));
+  ctx.font='800 11px system-ui';ctx.fillStyle='rgba(255,255,255,.75)';ctx.textAlign='right';ctx.fillText(c.T<CINE_HIT?'':'Lawan sedang bersedia…',Wd-16,Hd-bh/2+4);ctx.textAlign='center';
+  ctx.globalAlpha=1;ctx.fillStyle='#ffd23f';ctx.fillRect(0,Hd-3,Wd*clamp(c.T/CINE_T,0,1),3);}
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{if(S.mode==='guest'){if(S.phase!=='menu')guestTick(dt);}
