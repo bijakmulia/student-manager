@@ -601,32 +601,60 @@ function localTimers(dt){S.kickCD-=dt;if(S.legT>0){S.legT+=dt;if(S.legT>.25)S.le
 // ===== Sinematik ROLL SPIKE (3 saat) =====
 // 0–0.75s: pemain lompat & berpusing, bola beku di titik sentuh; 0.75–3s: bola bergerak perlahan.
 // Pasukan bertahan (manusia) bergerak pada kelajuan biasa sepanjang 3 saat -> sempat ke tempat bola.
-const CINE_T=3,CINE_HIT=.75;
-function startCine(t,pi){const b=ball,P=TM[t][pi],hv=Math.hypot(b.vx,b.vz)||1,dx=b.vx/hv,dz=b.vz/hv,s=sg(t);
-  const hx=b.x-dx*.13,hy=Math.max(1,b.y-.95),hz=b.z-dz*.13;
-  let lx=hx-dx*.35,lz=hz-dz*.35;lx=clamp(lx,-4.6,4.6);lz=clamp(lz*s,-9,-.3)*s;
+const CINE_T=3,CINE_HIT=1.0;
+// ---- Rig roll spike (ikut video): koordinat gerakan x = arah jaring, y = atas, z = sisi kamera ----
+// Tempatan badan: r = kanan pemain, u = tulang belakang, f = dada. Jaring di sebelah KIRI pemain.
+// Kaki kanan = kaki lompat & kaki sepak; kaki kiri = lutut naik dulu (gunting).
+const NV=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l];};
+const RK=[
+ {t:0,   th:5,  ps:0,    h:'s', hy:.86, Lt:NV(-.3,-.9,.35),Ls:NV(-.25,-.95,-.05),Rt:NV(.25,-.95,-.25),Rs:NV(.2,-.9,-.4), La:NV(-.35,.92,.2),Lf:NV(-.3,.95,.15),Ra:NV(.45,-.55,-.6),Rf:NV(.35,-.75,-.5)},
+ {t:.35, th:22, ps:-10,  h:.3,  hy:1.02,Lt:NV(-.15,.2,1),  Ls:NV(0,-1,.25),      Rt:NV(0,-1,-.05),   Rs:NV(0,-1,-.2),    La:NV(-.35,.93,.1), Lf:NV(-.3,.95,0),  Ra:NV(.95,.3,-.1), Rf:NV(.9,.45,0)},
+ {t:.7,  th:80, ps:-35,  h:.7,  hy:1.25,Lt:NV(-.3,.55,.8), Ls:NV(-.25,-.35,.9),  Rt:NV(0,-.55,.85),  Rs:NV(0,-.85,.5),   La:NV(-.6,.3,.75),  Lf:NV(-.5,.6,.6),  Ra:NV(.3,.95,0),   Rf:NV(.2,.95,-.2)},
+ {t:1.0, th:146,ps:-70,  h:1,   hy:0,   Lt:NV(-.45,-.3,.85),Ls:NV(-.45,-.3,.85), Rt:NV(0,-.96,.28),  Rs:NV(0,-.96,.28),  La:NV(-.5,.8,.3),   Lf:NV(-.4,.9,.2),  Ra:NV(.5,.8,.3),   Rf:NV(.4,.9,.2)},
+ {t:1.35,th:178,ps:-140, h:'a', hy:1.15,Lt:NV(-.55,-.83,.1),Ls:NV(-.55,-.83,.1), Rt:NV(.55,-.83,0),  Rs:NV(.55,-.83,0),  La:NV(-.35,.94,0),  Lf:NV(-.3,.95,0),  Ra:NV(.35,.94,0),  Rf:NV(.3,.95,0)},
+ {t:1.75,th:205,ps:-180, h:'l', hy:.95, Lt:NV(-.45,-.8,.3), Ls:NV(-.45,-.85,.2), Rt:NV(.3,-.85,-.4),  Rs:NV(.2,-.6,-.75), La:NV(-.4,.92,.05), Lf:NV(-.4,.92,0),  Ra:NV(.4,.92,.05), Rf:NV(.4,.92,0)},
+ {t:2.2, th:340,ps:-180, h:'l', hy:.62, Lt:NV(-.25,-.35,.9),Ls:NV(-.1,-1,-.3),   Rt:NV(.25,-.35,.9), Rs:NV(.1,-1,-.3),   La:NV(-.2,-.3,.9),  Lf:NV(-.1,-.1,1),  Ra:NV(.2,-.3,.9),  Rf:NV(.1,-.1,1)},
+ {t:2.9, th:360,ps:-180, h:'l', hy:.92, Lt:NV(-.05,-1,0),   Ls:NV(-.03,-1,0),    Rt:NV(.05,-1,0),    Rs:NV(.03,-1,0),    La:NV(-.15,-1,0),   Lf:NV(-.1,-1,.1),  Ra:NV(.15,-1,0),   Rf:NV(.1,-1,.1)}];
+const RKV=['Lt','Ls','Rt','Rs','La','Lf','Ra','Rf'];
+function torsoAx(th,ps){const p=ps*Math.PI/180,t=th*Math.PI/180,c=Math.cos(t),s=Math.sin(t),rz=v=>[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]];
+  return{R:rz([-Math.cos(p),0,-Math.sin(p)]),U:rz([0,1,0]),F:rz([-Math.sin(p),0,Math.cos(p)])};}
+const sm=u=>u*u*(3-2*u);
+function rollRaw(T){T=clamp(T,0,RK[RK.length-1].t);let i=0;while(i<RK.length-2&&T>RK[i+1].t)i++;
+  const a=RK[i],b=RK[i+1],u=sm(clamp((T-a.t)/(b.t-a.t),0,1)),o={a,b,u,th:lerp(a.th,b.th,u),ps:lerp(a.ps,b.ps,u)};
+  for(const k of RKV)o[k]=NV(lerp(a[k][0],b[k][0],u),lerp(a[k][1],b[k][1],u),lerp(a[k][2],b[k][2],u));return o;}
+// tempatan (r,u,f) -> koordinat gerakan
+const locM=(A,v)=>[A.R[0]*v[0]+A.U[0]*v[1]+A.F[0]*v[2],A.R[1]*v[0]+A.U[1]*v[1]+A.F[1]*v[2],A.R[2]*v[0]+A.U[2]*v[1]+A.F[2]*v[2]];
+// koordinat gerakan -> dunia
+const m2w=(dx,dz,v)=>[v[0]*dx+v[2]*dz,v[1],v[0]*dz-v[2]*dx];
+function kickFootOff(dx,dz){const q=rollRaw(CINE_HIT),A=torsoAx(q.th,q.ps),hipR=locM(A,[.11,0,0]),t=locM(A,q.Rt),sh=locM(A,q.Rs);
+  return m2w(dx,dz,[hipR[0]+(t[0]+sh[0])*.46,hipR[1]+(t[1]+sh[1])*.46+.04,hipR[2]+(t[2]+sh[2])*.46]);}
+function startCine(t,pi){const b=ball,P=TM[t][pi],hv=Math.hypot(b.vx,b.vz)||1,dx=b.vx/hv,dz=b.vz/hv,s=sg(t),o=kickFootOff(dx,dz);
+  const hx=b.x-o[0],hy=clamp(b.y-o[1],.9,1.7),hz=b.z-o[2];
+  let lx=hx-dx*.25,lz=hz-dz*.25;lx=clamp(lx,-4.6,4.6);lz=clamp(lz*s,-9,-.3)*s;
   const T=timeToH(.9);const k=T?Math.max(.04,T*.85/(CINE_T-CINE_HIT)):.3;
   S.cine={t,pi,T:0,sx:P.x,sz:P.z,hx,hy,hz,lx,lz,dx,dz,k};
   if(human(1-t))say(1-t,'REJAM! CEPAT KE TEMPAT BOLA!','#ff4d4d',1800);}
 function cineEnd(){const c=S.cine;if(!c)return;const P=TM[c.t][c.pi];P.x=c.lx;P.z=c.lz;P.mv=0;S.cine=null;
   if(c.t===0){look.yaw=Math.atan2(ball.x-P.x,ball.z-P.z);look.pitch=-.05;}}
-const sm=u=>u*u*(3-2*u);
-function rollPose(c,T){const P0=[c.sx,.82,c.sz],Pc=[c.hx,c.hy,c.hz],Pm=[c.hx-c.dx*.25,Math.max(1,c.hy-.2),c.hz-c.dz*.25],Pl=[c.lx,.55,c.lz],Pr=[c.lx,.7,c.lz],Ps=[c.lx,.92,c.lz];
-  const P1=[lerp(P0[0],Pc[0],.45),lerp(.82,c.hy,.6),lerp(P0[2],Pc[2],.45)];
-  const K=[[0,P0,0,0],[.3,P1,45,10],[CINE_HIT,Pc,135,30],[1.4,Pm,250,10],[1.9,Pl,330,-10],[2.4,Pr,360,0],[3,Ps,360,0]];
-  T=clamp(T,0,3);let i=0;while(i<K.length-2&&T>K[i+1][0])i++;const a=K[i],b=K[i+1],u=sm(clamp((T-a[0])/(b[0]-a[0]),0,1));
-  return{hip:[lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u),lerp(a[1][2],b[1][2],u)],th:lerp(a[2],b[2],u)*Math.PI/180,kx:lerp(a[3],b[3],u)*Math.PI/180};}
-function drawRoll(p,col,c){const q=rollPose(c,c.T),h=q.hip,ct=Math.cos(q.th),st=Math.sin(q.th),fx=-c.dz,fz=c.dx;
-  const W=(a,b,cc)=>{const a2=a*ct-b*st,b2=a*st+b*ct;return[h[0]+c.dx*a2+fx*cc,h[1]+b2,h[2]+c.dz*a2+fz*cc];};
-  const leg=(side,ex)=>{const hx=side*.11,ce=Math.cos(ex),se=Math.sin(ex),rot=(a,b)=>[hx+(a-hx)*ce-b*se,(a-hx)*se+b*ce];
-    const kn=rot(side*.13,-.46),ft=rot(side*.14,-.9);return[W(hx,0,0),W(kn[0],kn[1],.08),W(ft[0],ft[1],0)];};
-  const L=leg(-1,-q.kx*.6),Rg=leg(1,q.kx),skin='#c68b59';ctx.lineCap='round';
-  line3(L[1],L[2],.09,skin);line3(L[0],L[1],.13,col.short);line3(Rg[1],Rg[2],.09,skin);line3(Rg[0],Rg[1],.13,col.short);
-  line3(W(0,.03,0),W(0,.44,0),.34,col.shirt);
-  line3(W(-.21,.46,0),W(-.58,.6,.05),.08,skin);line3(W(.21,.46,0),W(.55,.66,-.05),.08,skin);
-  for(const f of[L[2],Rg[2]])line3(f,[f[0]+fx*.1,f[1],f[2]+fz*.1],.09,'#f5f5f5');
-  const hd=W(0,.71,0),cc=tc(hd[0],hd[1],hd[2]);if(cc[2]>NEAR){const s2=ps(cc),r=.115*F/cc[2];ctx.fillStyle=skin;ctx.beginPath();ctx.arc(s2[0],s2[1],r,0,7);ctx.fill();ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(s2[0],s2[1],r*.98,q.th+Math.PI*1.05,q.th+Math.PI*1.95);ctx.fill();}}
-function cineCam(c){const q=rollPose(c,c.T),fx=-c.dz,fz=c.dx,al=lerp(.05,.55,sm(clamp(c.T/CINE_T,0,1))),d=2.6;
+function rollPose(c,T){const q=rollRaw(T),hp=k=>{const h=k.h;if(h==='s')return[c.sx,c.sz];if(h==='l')return[c.lx,c.lz];if(h==='a')return[c.hx-c.dx*.25,c.hz-c.dz*.25];return[lerp(c.sx,c.hx,h),lerp(c.sz,c.hz,h)];};
+  const ya=q.a.hy||c.hy,yb=q.b.hy||c.hy,pa=hp(q.a),pb=hp(q.b);
+  q.hip=[lerp(pa[0],pb[0],q.u),lerp(ya,yb,q.u),lerp(pa[1],pb[1],q.u)];q.A=torsoAx(q.th,q.ps);return q;}
+function drawRoll(p,col,c){const q=rollPose(c,c.T),A=q.A,h=q.hip,W=v=>{const m=m2w(c.dx,c.dz,locM(A,v));return m;};
+  const at=(o,v,k)=>[o[0]+v[0]*k,o[1]+v[1]*k,o[2]+v[2]*k],P=v=>at(h,W(v),1);
+  const skin='#c68b59',sock='#f2f2f2',shoe='#e9e9e9';ctx.lineCap='round';
+  const leg=sd=>{const hp=P([sd*.11,0,0]),th=W(sd<0?q.Lt:q.Rt),sh=W(sd<0?q.Ls:q.Rs),kn=at(hp,th,.46),an=at(kn,sh,.46),toe=at(an,W([0,0,1]),.13);
+    return{d:tc(kn[0],kn[1],kn[2])[2],f:()=>{line3(at(hp,th,.2),kn,.1,skin);line3(hp,at(hp,th,.24),.15,col.short);line3(kn,an,.085,skin);line3(at(kn,sh,.3),an,.09,sock);line3(an,toe,.1,shoe);}};};
+  const arm=sd=>{const so=P([sd*.2,.46,0]),ua=W(sd<0?q.La:q.Ra),fa=W(sd<0?q.Lf:q.Rf),el=at(so,ua,.28),hd=at(el,fa,.27);
+    return{d:tc(el[0],el[1],el[2])[2],f:()=>{line3(so,at(so,ua,.1),.1,col.shirt);line3(so,el,.075,skin);line3(el,hd,.07,skin);}};};
+  const parts=[leg(-1),leg(1),arm(-1),arm(1)].sort((x,y)=>y.d-x.d);
+  parts.slice(0,2).forEach(o=>o.f());
+  line3(P([0,-.02,0]),P([0,.1,0]),.3,col.short);line3(P([0,.06,0]),P([0,.46,0]),.34,col.shirt);
+  parts.slice(2).forEach(o=>o.f());
+  const hd=P([0,.72,0]),fw=W([0,0,1]),hr=at(hd,W([0,.02,-.03]),1),fc=at(hd,fw,.02),seeFace=fw[0]*(C.x-hd[0])+fw[1]*(C.y-hd[1])+fw[2]*(C.z-hd[2])>0;
+  const lay=[[hr,.118,'#1a1a1a'],[fc,.104,skin]];if(!seeFace)lay.reverse();
+  for(const[pt,r,cl]of lay){const cc=tc(pt[0],pt[1],pt[2]);if(cc[2]>NEAR){const s2=ps(cc);ctx.fillStyle=cl;ctx.beginPath();ctx.arc(s2[0],s2[1],r*F/cc[2],0,7);ctx.fill();}}
+}
+function cineCam(c){const q=rollPose(c,c.T),fx=c.dz,fz=-c.dx,al=lerp(-.12,.3,sm(clamp(c.T/CINE_T,0,1))),d=2.6;
   const cx=lerp(q.hip[0],c.hx,.4),cy=Math.max(1,lerp(q.hip[1],c.hy,.4)),cz=lerp(q.hip[2],c.hz,.4);
   const px=cx+fx*d*Math.cos(al)+c.dx*d*Math.sin(al),pz=cz+fz*d*Math.cos(al)+c.dz*d*Math.sin(al),py=Math.max(.6,cy*.45+.7);
   C.x=px;C.y=py;C.z=pz;C.yaw=Math.atan2(cx-px,cz-pz);C.pitch=Math.atan2(cy-py,Math.hypot(cx-px,cz-pz));}
