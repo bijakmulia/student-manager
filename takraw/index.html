@@ -732,19 +732,21 @@ function localTimers(dt){S.kickCD-=dt;if(S.legT>0){S.legT+=dt;if(S.legT>.25)S.le
 // 0–0.75s: pemain lompat & berpusing, bola beku di titik sentuh; 0.75–3s: bola bergerak perlahan.
 // Pasukan bertahan (manusia) bergerak pada kelajuan biasa sepanjang 3 saat -> sempat ke tempat bola.
 const CINE_T=3,CINE_HIT=1.0;
-// ---- Rig roll spike (ikut video): koordinat gerakan x = arah jaring, y = atas, z = sisi kamera ----
-// Tempatan badan: r = kanan pemain, u = tulang belakang, f = dada. Jaring di sebelah KIRI pemain.
-// Kaki kanan = kaki lompat & kaki sepak; kaki kiri = lutut naik dulu (gunting).
+// ---- Rig roll spike (ikut video TikTok @achik_syazwan): gunting/basikal ----
+// Koordinat gerakan: x = arah jaring, y = atas, z = sisi kamera. Arah anggota (Lt/Ls/Rt/Rs/La/Lf/Ra/Rf) dalam koordinat GERAKAN.
+// Pemain membelakangkan jaring (ps=60), badan jatuh ke belakang ke arah jaring (th negatif), kaki kanan (sepak) menyapu ke atas,
+// kaki kiri naik dulu lalu turun (gunting), tangan menahan lantai, kemudian bangun semula. Tiada putaran penuh.
 const NV=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l];};
 const RK=[
- {t:0,   th:5,  ps:0,    h:'s', hy:.86, Lt:NV(-.3,-.9,.35),Ls:NV(-.25,-.95,-.05),Rt:NV(.25,-.95,-.25),Rs:NV(.2,-.9,-.4), La:NV(-.35,.92,.2),Lf:NV(-.3,.95,.15),Ra:NV(.45,-.55,-.6),Rf:NV(.35,-.75,-.5)},
- {t:.35, th:22, ps:-10,  h:.3,  hy:1.02,Lt:NV(-.15,.2,1),  Ls:NV(0,-1,.25),      Rt:NV(0,-1,-.05),   Rs:NV(0,-1,-.2),    La:NV(-.35,.93,.1), Lf:NV(-.3,.95,0),  Ra:NV(.95,.3,-.1), Rf:NV(.9,.45,0)},
- {t:.7,  th:80, ps:-35,  h:.7,  hy:1.25,Lt:NV(-.3,.55,.8), Ls:NV(-.25,-.35,.9),  Rt:NV(0,-.55,.85),  Rs:NV(0,-.85,.5),   La:NV(-.6,.3,.75),  Lf:NV(-.5,.6,.6),  Ra:NV(.3,.95,0),   Rf:NV(.2,.95,-.2)},
- {t:1.0, th:146,ps:-70,  h:1,   hy:0,   Lt:NV(-.45,-.3,.85),Ls:NV(-.45,-.3,.85), Rt:NV(0,-.96,.28),  Rs:NV(0,-.96,.28),  La:NV(-.5,.8,.3),   Lf:NV(-.4,.9,.2),  Ra:NV(.5,.8,.3),   Rf:NV(.4,.9,.2)},
- {t:1.35,th:178,ps:-140, h:'a', hy:1.15,Lt:NV(-.55,-.83,.1),Ls:NV(-.55,-.83,.1), Rt:NV(.55,-.83,0),  Rs:NV(.55,-.83,0),  La:NV(-.35,.94,0),  Lf:NV(-.3,.95,0),  Ra:NV(.35,.94,0),  Rf:NV(.3,.95,0)},
- {t:1.75,th:205,ps:-180, h:'l', hy:.95, Lt:NV(-.45,-.8,.3), Ls:NV(-.45,-.85,.2), Rt:NV(.3,-.85,-.4),  Rs:NV(.2,-.6,-.75), La:NV(-.4,.92,.05), Lf:NV(-.4,.92,0),  Ra:NV(.4,.92,.05), Rf:NV(.4,.92,0)},
- {t:2.2, th:340,ps:-180, h:'l', hy:.62, Lt:NV(-.25,-.35,.9),Ls:NV(-.1,-1,-.3),   Rt:NV(.25,-.35,.9), Rs:NV(.1,-1,-.3),   La:NV(-.2,-.3,.9),  Lf:NV(-.1,-.1,1),  Ra:NV(.2,-.3,.9),  Rf:NV(.1,-.1,1)},
- {t:2.9, th:360,ps:-180, h:'l', hy:.92, Lt:NV(-.05,-1,0),   Ls:NV(-.03,-1,0),    Rt:NV(.05,-1,0),    Rs:NV(.03,-1,0),    La:NV(-.15,-1,0),   Lf:NV(-.1,-1,.1),  Ra:NV(.15,-1,0),   Rf:NV(.1,-1,.1)}];
+ {t:0,   th:0,   ps:60, h:'s', hy:.9,  Lt:NV(-.15,-.98,.08),Ls:NV(.12,-.99,.02), Rt:NV(-.15,-.98,-.1),Rs:NV(.12,-.99,-.04), La:NV(-.1,-.95,.25),Lf:NV(-.3,-.85,.3),  Ra:NV(-.1,-.95,-.25),Rf:NV(-.3,-.85,-.3)},
+ {t:.32, th:-20, ps:60, h:.3,  hy:1.02,Lt:NV(-.6,.45,.45), Ls:NV(.1,-1,.2),      Rt:NV(.15,-1,-.15),  Rs:NV(.2,-1,-.1),    La:NV(.1,.9,.4),   Lf:NV(.1,.95,.3),   Ra:NV(-.3,.6,-.6),  Rf:NV(-.2,.85,-.45)},
+ {t:.66, th:-62, ps:60, h:.72, hy:1.22,Lt:NV(-.15,1,.3),  Ls:NV(-.05,1,.25),    Rt:NV(-.5,-.35,-.3), Rs:NV(-.3,-.85,-.2), La:NV(.2,.3,.95),  Lf:NV(.4,0,.9),     Ra:NV(.2,.1,-1),    Rf:NV(.4,-.2,-.9)},
+ {t:1.0, th:-104,ps:60, h:1,   hy:0,   Lt:NV(-.3,-.5,.5), Ls:NV(.3,-.9,.3),     Rt:NV(.22,1,-.08),   Rs:NV(.28,1,-.08),   La:NV(.5,-.7,.5),  Lf:NV(.5,-.85,.2),  Ra:NV(.4,-.6,-.7),  Rf:NV(.5,-.8,-.3)},
+ {t:1.3, th:-112,ps:60, h:'a', hy:.8,  Lt:NV(-.25,-.8,.4),Ls:NV(.2,-.95,.2),    Rt:NV(.7,.7,-.1),    Rs:NV(.8,.5,-.1),    La:NV(.3,-.95,.3), Lf:NV(.2,-1,.1),    Ra:NV(.3,-.9,-.4),  Rf:NV(.2,-1,-.1)},
+ {t:1.65,th:-98, ps:60, h:'l', hy:.6,  Lt:NV(-.5,-.6,.4), Ls:NV(.3,-.9,.2),     Rt:NV(.6,.1,-.2),    Rs:NV(.3,-.9,-.1),   La:NV(.15,-1,.2),  Lf:NV(.05,-1,.05),  Ra:NV(.15,-1,-.25), Rf:NV(.05,-1,-.05)},
+ {t:2.05,th:-40, ps:60, h:'l', hy:.55, Lt:NV(-.7,-.4,.3), Ls:NV(.6,-.8,.1),     Rt:NV(-.7,-.4,-.3),  Rs:NV(.6,-.8,-.1),   La:NV(-.3,-.9,.35),Lf:NV(-.4,-.85,.2), Ra:NV(-.3,-.9,-.35),Rf:NV(-.4,-.85,-.2)},
+ {t:2.5, th:-12, ps:60, h:'l', hy:.78, Lt:NV(-.45,-.85,.15),Ls:NV(.4,-.9,.05),  Rt:NV(-.45,-.85,-.15),Rs:NV(.4,-.9,-.05), La:NV(-.2,-.95,.3), Lf:NV(-.35,-.85,.3), Ra:NV(-.2,-.95,-.3), Rf:NV(-.35,-.85,-.3)},
+ {t:2.9, th:0,   ps:60, h:'l', hy:.92, Lt:NV(-.05,-1,.05), Ls:NV(.03,-1,.03),   Rt:NV(-.05,-1,-.05), Rs:NV(.03,-1,-.03),  La:NV(-.05,-1,.2), Lf:NV(-.1,-1,.15),  Ra:NV(-.05,-1,-.2), Rf:NV(-.1,-1,-.15)}];
 const RKV=['Lt','Ls','Rt','Rs','La','Lf','Ra','Rf'];
 function torsoAx(th,ps){const p=ps*Math.PI/180,t=th*Math.PI/180,c=Math.cos(t),s=Math.sin(t),rz=v=>[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]];
   return{R:rz([-Math.cos(p),0,-Math.sin(p)]),U:rz([0,1,0]),F:rz([-Math.sin(p),0,Math.cos(p)])};}
@@ -756,12 +758,13 @@ function rollRaw(T){T=clamp(T,0,RK[RK.length-1].t);let i=0;while(i<RK.length-2&&
 const locM=(A,v)=>[A.R[0]*v[0]+A.U[0]*v[1]+A.F[0]*v[2],A.R[1]*v[0]+A.U[1]*v[1]+A.F[1]*v[2],A.R[2]*v[0]+A.U[2]*v[1]+A.F[2]*v[2]];
 // koordinat gerakan -> dunia
 const m2w=(dx,dz,v)=>[v[0]*dx+v[2]*dz,v[1],v[0]*dz-v[2]*dx];
-function kickFootOff(dx,dz){const q=rollRaw(CINE_HIT),A=torsoAx(q.th,q.ps),hipR=locM(A,[.11,0,0]),t=locM(A,q.Rt),sh=locM(A,q.Rs);
+function kickFootOff(dx,dz){const q=rollRaw(CINE_HIT),A=torsoAx(q.th,q.ps),hipR=locM(A,[.11,0,0]),t=q.Rt,sh=q.Rs;
   return m2w(dx,dz,[hipR[0]+(t[0]+sh[0])*.46,hipR[1]+(t[1]+sh[1])*.46+.04,hipR[2]+(t[2]+sh[2])*.46]);}
 // ===== MOCAP (dari Mocap Studio, disimpan dalam localStorage) =====
-let MOCAP=null;
-function loadMocap(){try{const m=JSON.parse(localStorage.getItem('takrawMocap')||'null'),r=m&&m.rollspike;MOCAP=r&&r.P&&r.P.length>5&&r.P[0].length===33?r:null;}catch(e){MOCAP=null;}
-  const el=document.getElementById('mocapInfo');if(el)el.innerHTML=MOCAP?'🎥 Animasi roll spike: <b style="color:#39ff88">MOCAP</b> ('+String(MOCAP.name||'').replace(/[<>&"]/g,'')+') · <a href="mocap.html">Mocap Studio</a>':'🎥 Buat animasi roll spike dari video sendiri: <a href="mocap.html">Mocap Studio →</a>';}
+let MOCAP=null,MOCAPAV=false;
+function toggleMocap(){localStorage.setItem('takrawUseMocap',localStorage.getItem('takrawUseMocap')==='1'?'0':'1');loadMocap();}
+function loadMocap(){try{const m=JSON.parse(localStorage.getItem('takrawMocap')||'null'),r=m&&m.rollspike;MOCAP=r&&r.P&&r.P.length>5&&r.P[0].length===33&&localStorage.getItem('takrawUseMocap')==='1'?r:null;MOCAPAV=!!(r&&r.P&&r.P.length>5);}catch(e){MOCAP=null;MOCAPAV=false;}
+  const el=document.getElementById('mocapInfo');if(el)el.innerHTML='🎥 Animasi roll spike: <b style="color:#39ff88">'+(MOCAP?'MOCAP ('+String(MOCAP.name||'').replace(/[<>&"]/g,'')+')':'ASAL (ikut video)')+'</b>'+(MOCAPAV?' · <a href="#" onclick="toggleMocap();return false">'+(MOCAP?'guna animasi asal':'guna mocap')+'</a>':'')+' · <a href="mocap.html">Mocap Studio</a>';}
 const mid3=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
 function mcW(c,p,f){const M=MOCAP,v=m2w(c.dx,c.dz,[p[0]-c.Fc[0],0,p[2]-c.Fc[2]]),cc=M.c,n=M.n;
   const w=f<=cc?sm(clamp(f/Math.max(1,cc),0,1)):sm(clamp((n-1-f)/Math.max(1,n-1-cc),0,1));
@@ -798,9 +801,10 @@ function rollPose(c,T){if(c.mc&&MOCAP)return mocapPose(c,T);const q=rollRaw(T),h
 function drawRoll(p,col,c){if(c.mc&&MOCAP){drawMocap(mocapPose(c,c.T).J,col);return;}const q=rollPose(c,c.T),A=q.A,h=q.hip,W=v=>{const m=m2w(c.dx,c.dz,locM(A,v));return m;};
   const at=(o,v,k)=>[o[0]+v[0]*k,o[1]+v[1]*k,o[2]+v[2]*k],P=v=>at(h,W(v),1);
   const skin='#c68b59',sock='#f2f2f2',shoe='#e9e9e9';ctx.lineCap='round';
-  const leg=sd=>{const hp=P([sd*.11,0,0]),th=W(sd<0?q.Lt:q.Rt),sh=W(sd<0?q.Ls:q.Rs),kn=at(hp,th,.46),an=at(kn,sh,.46),toe=at(an,W([0,0,1]),.13);
+  const M2=v=>m2w(c.dx,c.dz,v),fl=p=>[p[0],Math.max(.03,p[1]),p[2]];
+  const leg=sd=>{const hp=P([sd*.11,0,0]),th=M2(sd<0?q.Lt:q.Rt),sh=M2(sd<0?q.Ls:q.Rs),kn=fl(at(hp,th,.46)),an=fl(at(kn,sh,.46)),toe=fl(at(an,W([0,0,1]),.13));
     return{d:tc(kn[0],kn[1],kn[2])[2],f:()=>{line3(at(hp,th,.2),kn,.1,skin);line3(hp,at(hp,th,.24),.15,col.short);line3(kn,an,.085,skin);line3(at(kn,sh,.3),an,.09,sock);line3(an,toe,.1,shoe);}};};
-  const arm=sd=>{const so=P([sd*.2,.46,0]),ua=W(sd<0?q.La:q.Ra),fa=W(sd<0?q.Lf:q.Rf),el=at(so,ua,.28),hd=at(el,fa,.27);
+  const arm=sd=>{const so=P([sd*.2,.46,0]),ua=M2(sd<0?q.La:q.Ra),fa=M2(sd<0?q.Lf:q.Rf),el=fl(at(so,ua,.28)),hd=fl(at(el,fa,.27));
     return{d:tc(el[0],el[1],el[2])[2],f:()=>{line3(so,at(so,ua,.1),.1,col.shirt);line3(so,el,.075,skin);line3(el,hd,.07,skin);}};};
   const parts=[leg(-1),leg(1),arm(-1),arm(1)].sort((x,y)=>y.d-x.d);
   parts.slice(0,2).forEach(o=>o.f());
