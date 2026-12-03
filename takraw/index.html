@@ -672,7 +672,7 @@ function onGuestClosed(){const playing=S.mode==='guest'&&S.phase!=='menu'&&S.pha
 $('wLeave').onclick=()=>{leaveGuest();S.mode='ai';$('waitOv').style.display='none';$('menu').style.display='flex';};
 $('join').onclick=()=>joinRoom($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value);});
-function linkCode(){const h=location.hash,q=new URLSearchParams(location.search).get('k')||'',m=/^#(?:bilik-)?([A-Za-z0-9]{4})$/.exec(h)||/^([A-Za-z0-9]{4})$/.exec(q);return m?m[1].toUpperCase():'';}
+function linkCode(){const h=location.hash,q=((/[?&]k=([A-Za-z0-9]{4})/.exec(location.search||'')||[])[1]||''),m=/^#(?:bilik-)?([A-Za-z0-9]{4})$/.exec(h)||/^([A-Za-z0-9]{4})$/.exec(q);return m?m[1].toUpperCase():'';}
 function showGate(){const c=linkCode();if(!c||LIVE.on||S.mode==='guest')return;$('jgCode').textContent=c;$('joinCode').value=c;
   let n=cleanName($('teamName').value);if(!n){n='Penonton '+(100+Math.random()*900|0);}$('jgName').value=n;$('jGate').style.display='flex';}
 $('jgGo').onclick=()=>{const n=cleanName($('jgName').value)||('Penonton '+(100+Math.random()*900|0));$('teamName').value=n;try{localStorage.setItem('takrawTeam',n);}catch(e){}
