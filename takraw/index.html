@@ -81,6 +81,7 @@ details li{margin:6px 0}
 #reqBan button{min-height:44px;border:none;border-radius:10px;font:900 13px system-ui;padding:0 12px;cursor:pointer}
 #liveTag{bottom:calc(40px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;text-align:center;background:rgba(8,12,24,.55);border:1px solid rgba(255,77,77,.55);border-radius:12px;padding:3px 12px;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;max-width:72vw;overflow:hidden;text-overflow:ellipsis}
 #liveTag b{color:#ffd23f;letter-spacing:.08em}
+#liveTag .ll{color:#fff;font-size:13px;letter-spacing:.02em}
 .rk{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 .rk th{font-size:11px;opacity:.6;text-align:left;padding:4px 6px;font-weight:700}
 .rk td{padding:6px;border-top:1px solid rgba(255,255,255,.07)}
@@ -187,6 +188,16 @@ a.go{display:flex;align-items:center;justify-content:center;text-decoration:none
   </div>
 </div>
 
+<div class="ov" id="jGate" style="display:none;z-index:30">
+  <div class="card" style="max-width:420px;text-align:center">
+    <h1>⚔ Lawan Secara LIVE</h1>
+    <div class="sub" style="margin:4px 0 0">Anda dijemput ke bilik:</div>
+    <div class="code" id="jgCode">····</div>
+    <div class="row"><div class="lbl">Nama pasukan anda</div><input class="tn" id="jgName" maxlength="14" autocomplete="off"></div>
+    <button class="go" id="jgGo" style="width:100%;font-size:20px;padding:16px">MASUK ⚔</button>
+    <div class="sub" style="margin:10px 0 0"><a href="#" id="jgMenu">ke menu utama</a></div>
+  </div>
+</div>
 <div class="ov" id="waitOv" style="display:none">
   <div class="card" style="max-width:460px">
     <h1 id="wT">Ruang Menunggu</h1>
@@ -582,8 +593,8 @@ function forfeit(loser){if(!(S.mode==='host'&&LIVE.active))return;const c=LIVE.a
   $('overRank').textContent=(hostWon?'Lawan keluar · ':'Anda keluar · ')+rankLine(r.rA,r.dA);sendTo(c,{t:'result',r:r.rB,d:r.dB,top:topRank(10),forfeit:loser});onlineMatchEnded();}
 
 // ---------- HOST: bilik LIVE ----------
-function liveLink(){return location.href.split('#')[0].split('?')[0]+'#bilik-'+LIVE.code;}
-const shortLink=()=>(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'');
+function liveLink(){return location.href.split('#')[0].split('?')[0]+'#'+LIVE.code;}
+const shortLink=()=>(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'')+'/';
 function savedCode(){let c='';try{c=localStorage.getItem('takrawLiveCode')||'';}catch(e){}if(!/^[A-Z0-9]{4}$/.test(c)){c=Array.from({length:4},()=>CODECH[Math.random()*CODECH.length|0]).join('');try{localStorage.setItem('takrawLiveCode',c);}catch(e){}}return c;}
 const liveSt=t=>{$('liveSt').textContent=t;};
 async function openLive(){ensureAudio();readOpts();if(LIVE.on||peer)return;$('liveBox').style.display='block';liveSt('Membuka bilik…');
@@ -619,11 +630,11 @@ function broadcastQueue(){if(!LIVE.on)return;const cur=LIVE.active?{a:myName(),b
   LIVE.queue.forEach((c,i)=>sendTo(c,{t:'queue',pos:i+1,total:LIVE.queue.length,host:myName(),cur,top}));
   for(const c of LIVE.all)if(c!==LIVE.active&&!LIVE.queue.includes(c))sendTo(c,{t:'queue',pos:0,total:LIVE.queue.length,host:myName(),cur,top});}
 function renderLive(){const on=LIVE.on;$('host').style.display=on||peer?'none':'';if(on){$('liveBox').style.display='block';$('lobCode').textContent=LIVE.code;$('lobLink').textContent=liveLink();
-    $('waLink').href='https://wa.me/?text='+encodeURIComponent('Jom lawan aku Sepak Takraw FPV! 🏐 Kod bilik: '+LIVE.code+'\n'+liveLink());
+    $('waLink').href='https://wa.me/?text='+encodeURIComponent('Jom lawan aku Sepak Takraw FPV! 🏐 Tekan link ni terus masuk bilik aku:\n'+liveLink());
     liveSt('🔴 Bilik dibuka · '+LIVE.queue.length+' menunggu'+(LIVE.active?' · sedang lawan '+LIVE.active.pname:''));
     $('liveQ').innerHTML=LIVE.queue.map((c,i)=>'<span>'+(i+1)+'. '+esc(c.pname)+'</span>').join('');}
   const tag=$('liveTag');tag.style.display=on?'block':'none';
-  if(on)tag.innerHTML='🔴 LIVE · Lawan saya: '+esc(shortLink())+' · Kod <b>'+LIVE.code+'</b><br>'+(LIVE.active?'⚔ '+esc(myName())+' vs '+esc(LIVE.active.pname)+' · ':'')+LIVE.queue.length+' dalam giliran';}
+  if(on)tag.innerHTML='🔴 LIVE · Lawan saya ➜ <span class="ll">'+esc(shortLink())+'#<b>'+LIVE.code+'</b></span><br>'+(LIVE.active?'⚔ '+esc(myName())+' vs '+esc(LIVE.active.pname)+' · ':'')+LIVE.queue.length+' dalam giliran';}
 function updateReq(){const show=LIVE.on&&!LIVE.active&&LIVE.queue.length>0;$('reqBan').style.display=show?'flex':'none';
   if(show){$('reqT').textContent='⚔ '+LIVE.queue[0].pname+' nak lawan!';$('reqS').textContent=LIVE.queue.length>1?'+'+(LIVE.queue.length-1)+' lagi dalam giliran':'Tekan TERIMA untuk mula';}}
 $('reqOk').addEventListener('click',e=>{e.stopPropagation();acceptNext();});$('reqNo').addEventListener('click',e=>{e.stopPropagation();rejectNext();});
@@ -661,7 +672,14 @@ function onGuestClosed(){const playing=S.mode==='guest'&&S.phase!=='menu'&&S.pha
 $('wLeave').onclick=()=>{leaveGuest();S.mode='ai';$('waitOv').style.display='none';$('menu').style.display='flex';};
 $('join').onclick=()=>joinRoom($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value);});
-{const m=/^#bilik-([A-Za-z0-9]{4})$/.exec(location.hash);if(m){$('joinCode').value=m[1].toUpperCase();setTimeout(()=>{(cleanName($('teamName').value)?$('join'):$('teamName')).scrollIntoView({block:'center'});},300);}}
+function linkCode(){const h=location.hash,q=new URLSearchParams(location.search).get('k')||'',m=/^#(?:bilik-)?([A-Za-z0-9]{4})$/.exec(h)||/^([A-Za-z0-9]{4})$/.exec(q);return m?m[1].toUpperCase():'';}
+function showGate(){const c=linkCode();if(!c||LIVE.on||S.mode==='guest')return;$('jgCode').textContent=c;$('joinCode').value=c;
+  let n=cleanName($('teamName').value);if(!n){n='Penonton '+(100+Math.random()*900|0);}$('jgName').value=n;$('jGate').style.display='flex';}
+$('jgGo').onclick=()=>{const n=cleanName($('jgName').value)||('Penonton '+(100+Math.random()*900|0));$('teamName').value=n;try{localStorage.setItem('takrawTeam',n);}catch(e){}
+  $('jGate').style.display='none';goFull(true);joinRoom($('jgCode').textContent);};
+$('jgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('jgGo').click();});
+$('jgMenu').onclick=e=>{e.preventDefault();$('jGate').style.display='none';};
+addEventListener('hashchange',showGate);setTimeout(showGate,200);
 
 const r3=v=>Math.round(v*1000)/1000;
 function sendSnap(force){if(S.mode!=='host')return;const now=performance.now();if(!force&&now-lastSnap<33)return;lastSnap=now;
