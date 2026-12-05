@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ERPH Autofill</title>
+<meta name="description" content="Isi borang ERPH GURU (AppSheet) secara automatik dari telefon Android.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#faf7fb;--fg:#231a26;--muted:#6d6072;--card:#fff;--line:#e6dee9;--accent:#2b0a2e;--onaccent:#fff;--ok:#2e8a55;--soft:#f4eef6;
+--font:"Plus Jakarta Sans",system-ui,-apple-system,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#17121a;--fg:#efe8f2;--muted:#a597aa;--card:#211a25;--line:#3a2f3f;--accent:#d9b8e4;--onaccent:#1b1020;--ok:#6fd39a;--soft:#2a2130;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--font)}
+.wrap{max-width:620px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+h1{font-size:30px;font-weight:800;margin:0;color:var(--accent);letter-spacing:-.01em}
+.lead{color:var(--muted);margin:4px 0 0}
+.feat{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.feat li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.feat b{color:var(--accent)}
+h2{font-size:18px;margin:10px 0 0}
+.steps{display:flex;flex-direction:column;gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center;font-weight:800}
+.steps p{margin:0}.steps small{display:block;color:var(--muted);margin-top:4px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:17px;background:var(--accent);color:var(--onaccent);border-radius:14px;padding:16px;margin-top:10px}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);font-size:15px;padding:12px}
+.note{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;color:var(--fg)}
+.daily{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px;color:var(--muted)}
+.daily span{display:block;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:800;line-height:34px;font-size:15px}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ERPH Autofill</h1>
+<p class="lead">Isi borang <b>ERPH GURU</b> (AppSheet) dari telefon Android. Kurang 1 minit satu kelas.</p>
+</header>
+
+<a class="btn" href="https://t.me/bijakmulia">💬 Beli lesen · Telegram @bijakmulia</a>
+<p class="note" style="margin:0">Setiap lesen untuk <b>seorang guru</b> dan terikat pada nama dalam medan NAMA GURU. Hantar nama penuh awak kepada penjual untuk dapat kod.</p>
+
+<ul class="feat">
+<li><b>Ikut jadual waktu.</b> Tunjuk kelas mana belum siap minggu ni.</li>
+<li><b>Ingat kemajuan.</b> Pilih SP seterusnya yang belum diajar (maks 3), kemudian SK dan Tema seterusnya.</li>
+<li><b>Ikut RPT & takwim.</b> Import RPT sekali guna AI — SK/SP dipilih ikut nombor minggu (M1–M43).</li>
+<li><b>Situasi kelas.</b> Ujian, ulang kaji, pasca ujian, program sekolah, cuti, hujan, PdPR — pilih sahaja, RPH menyesuaikan.</li>
+<li><b>Isi sendiri.</b> Subjek, tarikh, kelas, masa, Tema, SK, SP, objektif, aktiviti dan refleksi.</li>
+</ul>
+
+<h2>Cara pasang (sekali sahaja)</h2>
+<a class="btn alt" id="video" href="#" hidden>▶ Tonton video cara pasang (1 minit)</a>
+<ol class="steps">
+<li><div><p>Pasang <b>Microsoft Edge</b> dari Play Store.</p>
+<a class="btn alt" href="https://play.google.com/store/apps/details?id=com.microsoft.emmx">Buka Play Store</a></div></li>
+<li><div><p>Dalam Edge: menu <b>☰</b> → <b>Extensions</b> → cari <b>Tampermonkey</b> → <b>Get</b>.</p>
+<small>Kemudian tekan ⋯ di sebelah Tampermonkey dan hidupkan <b>Allow User Scripts</b>.</small></div></li>
+<li><div><p>Buka halaman ini <b>dalam Edge</b>, tekan butang di bawah, kemudian tekan <b>Install</b>.</p>
+<a class="btn" href="https://raw.githubusercontent.com/bijakmulia/student-manager/erph/erph-autofill.user.js">Pasang ERPH Autofill</a></div></li>
+<li><div><p>Buka <b>ERPH GURU</b> dalam Edge, buka borang tambah rekod, dan tekan butang ungu <b>📝</b> di kiri bawah. Masukkan <b>kod lesen</b> dan tekan Aktifkan.</p>
+<small>Jadual waktu: salin prompt, lampirkan gambar jadual dalam AI, tampal jawapan dan tekan Import.</small></div></li>
+</ol>
+
+<h2>Guna setiap minggu</h2>
+<div class="daily" style="grid-template-columns:repeat(3,1fr)">
+<div><span>1</span>Sahkan tarikh 🚀</div>
+<div><span>2</span>Salin prompt → tampal jawapan AI</div>
+<div><span>3</span>Isi &amp; Save semua</div>
+</div>
+<p class="note">Persediaan sekali sahaja: jadual waktu, takwim M1–M42 + minggu UASA, RPT semua subjek (dijana AI dengan satu prompt — semua SP habis sebelum UASA) dan senarai murid. Minggu pasca UASA: tampal tentatif program — aktiviti setiap kelas diisi ikut masa. RPH yang dah siap boleh diubah dengan butang ✏️.</p>
+<p class="note">Kemas kini dihantar automatik melalui Tampermonkey. Tiada apa perlu dibuat.</p>
+
+<a class="btn alt" href="https://t.me/bijakmulia">💬 Perlukan bantuan? Telegram @bijakmulia</a>
+<footer>ERPH Autofill · by gelanggangdigital</footer>
+</div>
+<script>
+/* Letak pautan video di sini, cth 'https://youtu.be/xxxx' */
+const VIDEO_URL = '';
+if (VIDEO_URL) { const v = document.getElementById('video'); v.href = VIDEO_URL; v.hidden = false; }
+</script>
+</body>
+</html>
